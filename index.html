@@ -1,0 +1,3204 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Помощник по аренде · демо (Концепт)</title>
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS (CSS VARIABLES)
+       Сюда вынесены цвета, шрифты, радиусы, отступы и размеры.
+       Тёплый белый фон, глубокий синий для действий, янтарный только для
+       недостающих данных, зелёный для готовой заявки. Без градиентов и чёрного.
+       ========================================================================= */
+    :root {
+      /* Surfaces */
+      --bg-page: #F5F1E8;
+      --bg-surface: #FFFCF6;
+      --bg-subtle: #EEE8DB;
+      --bg-hover: #E6DECC;
+
+      /* Borders */
+      --border-subtle: #DED5C1;
+      --border-strong: #C3B69E;
+
+      /* Text */
+      --text-primary: #222E28;
+      --text-secondary: #49564C;
+      --text-muted: #5A645A;
+      --text-inverse: #FFFCF6;
+
+      /* Primary action — Deep Blue */
+      --color-primary: #263A31;
+      --color-primary-hover: #304A3D;
+      --color-primary-active: #182820;
+      --color-primary-soft: #E7ECE4;
+      --color-primary-border: #B3C4B5;
+
+      /* Missing data ONLY — Amber */
+      --color-amber-bg: #FEF6E6;
+      --color-amber-border: #E5BF73;
+      --color-amber-text: #854D0E;
+
+      /* Ready / Verified — Green */
+      --color-green-bg: #EBF7F0;
+      --color-green-border: #99CFAF;
+      --color-green-text: #155A32;
+
+      /* Neutral waiting state (not amber) */
+      --color-waiting-bg: #F1EDE3;
+      --color-waiting-border: #D7CBB5;
+      --color-waiting-text: #514D3F;
+
+      /* Form validation error */
+      --color-error-bg: #FDF1F0;
+      --color-error-border: #E09F9A;
+      --color-error-text: #962626;
+
+      /* Typography */
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-size-xs: 12px;
+      --font-size-sm: 13.5px;
+      --font-size-base: 15px;
+      --font-size-input: 16px; /* 16px предотвращает авто-зум на iOS */
+      --font-size-lg: 17px;
+      --font-size-xl: 20px;
+
+      /* Spacing */
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 20px;
+      --space-6: 24px;
+
+      /* Radii */
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-pill: 999px;
+
+      /* Elevation (flat subtle shadow, no gradients) */
+      --shadow-sm: 0 1px 2px rgba(31, 38, 51, 0.05);
+      --shadow-md: 0 4px 14px rgba(31, 38, 51, 0.07);
+
+      /* Touch & Layout */
+      --touch-min: 44px;
+      --guest-max-width: 780px;
+      --staff-max-width: 1220px;
+      --focus-ring: 2px solid #263A31;
+    }
+
+    /* =========================================================================
+       2. RESET & BASE
+       ========================================================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow-x: hidden;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: var(--font-size-base);
+      line-height: 1.48;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible,
+    [tabindex]:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* =========================================================================
+       3. APP SHELL & PERSISTENT HEADER
+       ========================================================================= */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      height: 100dvh;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .app-header {
+      flex-shrink: 0;
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+      z-index: 20;
+    }
+
+    .app-header-inner {
+      max-width: var(--staff-max-width);
+      margin: 0 auto;
+      padding: var(--space-2) var(--space-3);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+      min-width: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-sm);
+      background-color: var(--color-primary);
+      color: var(--text-inverse);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .concept-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Mode Switcher: Гость / Сотрудник */
+    .mode-switcher {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 3px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      width: 100%;
+    }
+
+    .mode-tab {
+      min-height: var(--touch-min);
+      padding: 8px 12px;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      background-color: transparent;
+      color: var(--text-secondary);
+      font-size: var(--font-size-sm);
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .mode-tab:hover:not(.is-active) {
+      background-color: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .mode-tab.is-active {
+      background-color: var(--color-primary);
+      color: var(--text-inverse);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tab-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: var(--radius-pill);
+      font-size: 11.5px;
+      font-weight: 700;
+      background-color: var(--color-primary-soft);
+      color: var(--color-primary);
+    }
+
+    .mode-tab.is-active .tab-count {
+      background-color: var(--bg-surface);
+      color: var(--color-primary);
+    }
+
+    .app-main {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .screen {
+      display: none;
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+    }
+
+    .screen.is-active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* =========================================================================
+       4. REUSABLE UI COMPONENTS (BUTTONS, INPUTS, STATUSES, CARDS)
+       ========================================================================= */
+    .btn {
+      min-height: var(--touch-min);
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-size: var(--font-size-sm);
+      font-weight: 600;
+      line-height: 1.25;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-align: center;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      max-width: 100%;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background-color: var(--color-primary);
+      color: var(--text-inverse);
+      border-color: var(--color-primary);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--color-primary-hover);
+      border-color: var(--color-primary-hover);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      background-color: var(--color-primary-active);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background-color: var(--bg-subtle);
+      border-color: var(--text-secondary);
+    }
+
+    .btn-ghost {
+      background-color: transparent;
+      color: var(--color-primary);
+      border-color: var(--color-primary-border);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background-color: var(--color-primary-soft);
+    }
+
+    .btn-subtle {
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+      border-color: var(--border-subtle);
+    }
+
+    .btn-subtle:hover:not(:disabled) {
+      background-color: var(--bg-hover);
+      border-color: var(--border-strong);
+    }
+
+    .btn-danger-outline {
+      background-color: var(--bg-surface);
+      color: var(--color-error-text);
+      border-color: var(--color-error-border);
+    }
+
+    .btn-danger-outline:hover:not(:disabled) {
+      background-color: var(--color-error-bg);
+    }
+
+    /* Form Controls */
+    .field-input,
+    .field-textarea {
+      width: 100%;
+      min-height: var(--touch-min);
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: var(--font-size-input);
+      line-height: 1.4;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .field-input::placeholder,
+    .field-textarea::placeholder {
+      color: var(--text-muted);
+    }
+
+    .field-input:focus,
+    .field-textarea:focus {
+      border-color: var(--color-primary);
+    }
+
+    .field-input:disabled,
+    .field-textarea:disabled {
+      background-color: var(--bg-subtle);
+      color: var(--text-muted);
+      cursor: not-allowed;
+    }
+
+    .field-input.is-error,
+    .field-textarea.is-error {
+      border-color: var(--color-error-text);
+      background-color: var(--color-error-bg);
+    }
+
+    .field-textarea {
+      min-height: 132px;
+      resize: vertical;
+    }
+
+    .field-error-msg {
+      margin-top: 6px;
+      font-size: var(--font-size-xs);
+      font-weight: 600;
+      color: var(--color-error-text);
+      display: none;
+    }
+
+    .field-error-msg.is-visible {
+      display: block;
+    }
+
+    /* Status Badges (Text + Color + Dot) */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid transparent;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.25;
+      white-space: nowrap;
+      max-width: 100%;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background-color: currentColor;
+    }
+
+    .status-amber {
+      background-color: var(--color-amber-bg);
+      border-color: var(--color-amber-border);
+      color: var(--color-amber-text);
+    }
+
+    .status-green {
+      background-color: var(--color-green-bg);
+      border-color: var(--color-green-border);
+      color: var(--color-green-text);
+    }
+
+    .status-waiting {
+      background-color: var(--color-waiting-bg);
+      border-color: var(--color-waiting-border);
+      color: var(--color-waiting-text);
+    }
+
+    .status-progress {
+      background-color: var(--color-primary-soft);
+      border-color: var(--color-primary-border);
+      color: var(--color-primary);
+    }
+
+    /* =========================================================================
+       5. GUEST SCREEN («ЗАПРОСИТЬ ПРОЖИВАНИЕ»)
+       ========================================================================= */
+    .guest-container {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      max-width: var(--guest-max-width);
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg-surface);
+    }
+
+    .guest-hero {
+      flex-shrink: 0;
+      padding: var(--space-3) var(--space-4);
+      border-bottom: 1px solid var(--border-subtle);
+      background-color: var(--bg-surface);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-3);
+    }
+
+    .guest-hero-text {
+      min-width: 0;
+    }
+
+    .guest-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+      line-height: 1.25;
+    }
+
+    .guest-subtitle {
+      margin: 3px 0 0;
+      font-size: var(--font-size-sm);
+      color: var(--text-secondary);
+      line-height: 1.35;
+    }
+
+    .guest-hero .concept-pill {
+      display: none; /* На узких телефонах метка уже в шапке, на десктопе показываем здесь */
+    }
+
+    .chat-log {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      padding: var(--space-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      background-color: var(--bg-page);
+      scroll-behavior: smooth;
+    }
+
+    .msg-row {
+      display: flex;
+      flex-direction: column;
+      max-width: 90%;
+    }
+
+    .msg-row.is-guest {
+      align-self: flex-end;
+      align-items: flex-end;
+    }
+
+    .msg-row.is-assistant {
+      align-self: flex-start;
+      align-items: flex-start;
+    }
+
+    .msg-meta {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      padding: 0 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .msg-bubble {
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      font-size: var(--font-size-base);
+      line-height: 1.48;
+      word-wrap: break-word;
+      overflow-wrap: anywhere;
+    }
+
+    .msg-row.is-guest .msg-bubble {
+      background-color: var(--color-primary);
+      color: var(--text-inverse);
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg-row.is-assistant .msg-bubble {
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      border-bottom-left-radius: 4px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .msg-bubble.is-notice-green {
+      background-color: var(--color-green-bg);
+      border-color: var(--color-green-border);
+      color: var(--color-green-text);
+    }
+
+    .msg-bubble.is-notice-amber {
+      background-color: var(--color-amber-bg);
+      border-color: var(--color-amber-border);
+      color: var(--color-amber-text);
+    }
+
+    /* Widgets inside assistant messages */
+    .msg-widget {
+      margin-top: var(--space-2);
+      width: 100%;
+    }
+
+    .quick-date-btn {
+      width: auto;
+      justify-content: flex-start;
+      background-color: var(--color-primary-soft);
+      border-color: var(--color-primary-border);
+      color: var(--color-primary);
+      font-size: var(--font-size-sm);
+    }
+
+    .quick-date-btn:hover:not(:disabled) {
+      background-color: #DCE6F4;
+      border-color: var(--color-primary);
+    }
+
+    .summary-card {
+      margin-top: var(--space-2);
+      padding: var(--space-3);
+      border-radius: var(--radius-md);
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-sm);
+      width: 100%;
+    }
+
+    .summary-card-title {
+      font-size: var(--font-size-sm);
+      font-weight: 700;
+      color: var(--text-primary);
+      margin: 0 0 var(--space-2);
+    }
+
+    .summary-list {
+      margin: 0 0 var(--space-3);
+      padding: 0;
+      list-style: none;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+
+    .summary-list li {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-2);
+      font-size: var(--font-size-sm);
+      padding-bottom: 5px;
+      border-bottom: 1px solid var(--bg-subtle);
+    }
+
+    .summary-list li:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .summary-key {
+      color: var(--text-secondary);
+    }
+
+    .summary-val {
+      font-weight: 600;
+      color: var(--text-primary);
+      text-align: right;
+    }
+
+    .summary-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+    }
+
+    .summary-actions .btn {
+      flex: 1 1 150px;
+    }
+
+    .widget-done-note {
+      margin-top: var(--space-2);
+      font-size: var(--font-size-xs);
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Demo FAQ Source Drawer */
+    .faq-source-wrap {
+      margin-top: var(--space-2);
+      width: 100%;
+    }
+
+    .faq-source-btn {
+      width: 100%;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      color: var(--color-primary);
+      font-size: var(--font-size-sm);
+    }
+
+    .faq-source-btn:hover {
+      background-color: var(--bg-hover);
+      border-color: var(--border-strong);
+    }
+
+    .faq-source-btn .faq-chevron {
+      transition: transform 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .faq-source-btn[aria-expanded="true"] .faq-chevron {
+      transform: rotate(180deg);
+    }
+
+    .faq-source-body {
+      margin-top: 6px;
+      padding: var(--space-3);
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      font-size: var(--font-size-sm);
+      color: var(--text-secondary);
+      display: none;
+    }
+
+    .faq-source-body.is-open {
+      display: block;
+    }
+
+    .faq-source-label {
+      display: inline-block;
+      margin-bottom: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .faq-source-body p {
+      margin: 0;
+    }
+
+    /* Handoff card for unknown / pet question */
+    .handoff-card {
+      margin-top: var(--space-2);
+      padding: var(--space-3);
+      border-radius: var(--radius-md);
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      width: 100%;
+    }
+
+    .handoff-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+    }
+
+    /* Composer Area */
+    .chat-composer {
+      flex-shrink: 0;
+      background-color: var(--bg-surface);
+      border-top: 1px solid var(--border-subtle);
+      padding: var(--space-2) var(--space-3) max(var(--space-3), env(safe-area-inset-bottom));
+    }
+
+    .quick-scenarios {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      flex-wrap: nowrap;
+      padding-bottom: var(--space-2);
+      margin-bottom: 4px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    .quick-scenarios::-webkit-scrollbar {
+      display: none;
+    }
+
+    .scenario-chip {
+      flex: 0 0 auto;
+      min-height: var(--touch-min);
+      padding: 8px 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .scenario-chip:hover {
+      background-color: var(--color-primary-soft);
+      border-color: var(--color-primary-border);
+      color: var(--color-primary);
+    }
+
+    .composer-form {
+      display: flex;
+      align-items: stretch;
+      gap: var(--space-2);
+    }
+
+    .composer-input-wrap {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .composer-send {
+      flex-shrink: 0;
+      padding: 10px 14px;
+    }
+
+    /* =========================================================================
+       6. STAFF SCREEN («ОЧЕРЕДЬ ЗАЯВОК»)
+       ========================================================================= */
+    .staff-container {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      max-width: var(--staff-max-width);
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .staff-topbar {
+      flex-shrink: 0;
+      padding: var(--space-3) var(--space-4);
+      border-bottom: 1px solid var(--border-subtle);
+      background-color: var(--bg-page);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+    }
+
+    .staff-topbar-left {
+      min-width: 0;
+    }
+
+    .staff-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+
+    .staff-subtitle {
+      margin: 2px 0 0;
+      font-size: var(--font-size-xs);
+      color: var(--text-secondary);
+    }
+
+    .staff-workspace {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .staff-queue-pane {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      padding: var(--space-3);
+      background-color: var(--bg-page);
+    }
+
+    .staff-detail-pane {
+      display: none;
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      padding: var(--space-3);
+      background-color: var(--bg-surface);
+    }
+
+    /* Mobile master-detail switch */
+    .staff-workspace.is-mobile-detail .staff-queue-pane {
+      display: none;
+    }
+
+    .staff-workspace.is-mobile-detail .staff-detail-pane {
+      display: block;
+    }
+
+    .mobile-back-row {
+      margin-bottom: var(--space-3);
+    }
+
+    .mobile-back-btn {
+      width: auto;
+      padding: 8px 14px;
+    }
+
+    /* Queue cards */
+    .queue-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .queue-card {
+      width: 100%;
+      text-align: left;
+      padding: var(--space-3);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      border-left: 4px solid var(--border-strong);
+      background-color: var(--bg-surface);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .queue-card:hover {
+      background-color: #FCFBF9;
+      border-color: var(--border-strong);
+    }
+
+    .queue-card.is-selected {
+      border-color: var(--color-primary-border);
+      border-left-color: var(--color-primary);
+      background-color: var(--color-primary-soft);
+    }
+
+    .queue-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+    }
+
+    .queue-card-id {
+      font-size: var(--font-size-xs);
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .queue-card-time {
+      font-size: var(--font-size-xs);
+      color: var(--text-muted);
+    }
+
+    .queue-card-excerpt {
+      font-size: var(--font-size-sm);
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.35;
+      word-wrap: break-word;
+      overflow-wrap: anywhere;
+    }
+
+    .queue-card-meta {
+      font-size: var(--font-size-xs);
+      color: var(--text-secondary);
+      line-height: 1.35;
+    }
+
+    /* Empty Queue State */
+    .empty-state {
+      max-width: 440px;
+      margin: var(--space-6) auto;
+      padding: var(--space-6) var(--space-4);
+      border-radius: var(--radius-lg);
+      background-color: var(--bg-surface);
+      border: 1px dashed var(--border-strong);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .empty-state-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-subtle);
+      color: var(--color-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .empty-state-title {
+      margin: 0;
+      font-size: var(--font-size-lg);
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .empty-state-text {
+      margin: 0;
+      font-size: var(--font-size-sm);
+      color: var(--text-secondary);
+    }
+
+    /* Ticket Detail Sections */
+    .detail-card {
+      max-width: 820px;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+
+    .detail-header {
+      padding-bottom: var(--space-3);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+
+    .detail-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+    }
+
+    .detail-id {
+      font-size: var(--font-size-lg);
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .detail-kind {
+      font-size: var(--font-size-xs);
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .detail-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+    }
+
+    /* Callouts in detail */
+    .callout {
+      padding: var(--space-3);
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-2);
+      font-size: var(--font-size-sm);
+      line-height: 1.45;
+    }
+
+    .callout-amber {
+      background-color: var(--color-amber-bg);
+      border-color: var(--color-amber-border);
+      color: var(--color-amber-text);
+    }
+
+    .callout-waiting {
+      background-color: var(--color-waiting-bg);
+      border-color: var(--color-waiting-border);
+      color: var(--color-waiting-text);
+    }
+
+    .callout-green {
+      background-color: var(--color-green-bg);
+      border-color: var(--color-green-border);
+      color: var(--color-green-text);
+    }
+
+    .callout-icon {
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .detail-section {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .section-heading {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    /* Structured Fields Grid */
+    .fields-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-2);
+    }
+
+    .field-box {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .field-box.is-missing {
+      background-color: var(--color-amber-bg);
+      border-color: var(--color-amber-border);
+    }
+
+    .field-box-label {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .field-box.is-missing .field-box-label {
+      color: var(--color-amber-text);
+    }
+
+    .field-box-value {
+      font-size: var(--font-size-sm);
+      font-weight: 600;
+      color: var(--text-primary);
+      word-wrap: break-word;
+    }
+
+    .field-box.is-missing .field-box-value {
+      color: var(--color-amber-text);
+    }
+
+    /* Original message & transcript */
+    .original-msg-box {
+      padding: var(--space-3);
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      font-size: var(--font-size-sm);
+      color: var(--text-primary);
+      word-wrap: break-word;
+      overflow-wrap: anywhere;
+    }
+
+    .transcript-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: var(--space-3);
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .transcript-item {
+      font-size: var(--font-size-xs);
+      line-height: 1.45;
+      color: var(--text-secondary);
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border-subtle);
+      word-wrap: break-word;
+      overflow-wrap: anywhere;
+    }
+
+    .transcript-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .transcript-author {
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-right: 6px;
+    }
+
+    /* Draft Panel */
+    .draft-panel {
+      padding: var(--space-3);
+      border-radius: var(--radius-md);
+      background-color: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .draft-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+    }
+
+    .draft-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    .draft-note {
+      font-size: var(--font-size-xs);
+      color: var(--text-secondary);
+      line-height: 1.35;
+    }
+
+    .draft-note.is-verified {
+      color: var(--color-green-text);
+      font-weight: 600;
+    }
+
+    /* =========================================================================
+       7. MODAL DIALOG (RESET CONFIRMATION)
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(31, 38, 51, 0.48);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-4);
+      z-index: 100;
+    }
+
+    .modal-backdrop.is-open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 400px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: var(--space-5);
+      box-shadow: var(--shadow-md);
+    }
+
+    .modal-title {
+      margin: 0 0 var(--space-2);
+      font-size: var(--font-size-lg);
+      font-weight: 700;
+    }
+
+    .modal-text {
+      margin: 0 0 var(--space-4);
+      font-size: var(--font-size-sm);
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: var(--space-2);
+    }
+
+    .modal-actions .btn {
+      flex: 1 1 130px;
+    }
+
+    /* =========================================================================
+       8. RESPONSIVE BREAKPOINTS (320 / 360 / 390 / 768 / 1440 px)
+       ========================================================================= */
+    @media (min-width: 420px) {
+      .fields-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 560px) {
+      .app-header-inner {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding: var(--space-2) var(--space-4);
+      }
+
+      .brand-title {
+        font-size: 15px;
+      }
+
+      .brand-row .concept-pill {
+        display: none;
+      }
+
+      .guest-hero .concept-pill {
+        display: inline-flex;
+      }
+
+      .mode-switcher {
+        width: auto;
+        min-width: 270px;
+      }
+
+      .quick-scenarios {
+        flex-wrap: wrap;
+        overflow-x: visible;
+      }
+    }
+
+    @media (min-width: 768px) {
+      .screen-guest {
+        padding: var(--space-4);
+        background-color: var(--bg-page);
+      }
+
+      .guest-container {
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-md);
+        overflow: hidden;
+      }
+
+      .guest-hero {
+        padding: var(--space-4) var(--space-5);
+      }
+
+      .guest-title {
+        font-size: var(--font-size-xl);
+      }
+
+      .chat-log {
+        padding: var(--space-5);
+      }
+
+      .msg-row {
+        max-width: 78%;
+      }
+
+      .chat-composer {
+        padding: var(--space-3) var(--space-5) var(--space-4);
+      }
+
+      /* Desktop Staff two-pane layout */
+      .staff-topbar {
+        padding: var(--space-4) var(--space-5) var(--space-3);
+      }
+
+      .staff-workspace {
+        display: grid;
+        grid-template-columns: 320px minmax(0, 1fr);
+        border-top: 1px solid var(--border-subtle);
+        background-color: var(--bg-surface);
+        margin: 0 var(--space-4) var(--space-4);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-md);
+      }
+
+      .staff-workspace.is-mobile-detail .staff-queue-pane,
+      .staff-queue-pane {
+        display: block;
+        border-right: 1px solid var(--border-subtle);
+        padding: var(--space-3);
+      }
+
+      .staff-workspace.is-mobile-detail .staff-detail-pane,
+      .staff-detail-pane {
+        display: block;
+        padding: var(--space-5);
+      }
+
+      .mobile-back-row {
+        display: none;
+      }
+
+      .fields-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 1080px) {
+      .staff-workspace {
+        grid-template-columns: 360px minmax(0, 1fr);
+      }
+    }
+
+    /* Hospitality theme. UI assets are original; no Apart World site assets are bundled. */
+    :root {
+      --font-editorial: Georgia, "Times New Roman", serif;
+      --rental-ink: #202E27;
+      --rental-gold: #E5C78C;
+      --rental-gold-hover: #F0D8A5;
+      --rental-dark: #202C25;
+      --guest-max-width: none;
+    }
+    .app-header { background: #F9F6EE; }
+    .app-header-inner { max-width: 1320px; }
+    .brand-mark { width: 34px; height: 34px; border: 1px solid #AA8650; background: transparent; color: #775522; border-radius: 6px; }
+    .brand-lockup { min-width: 0; display: grid; gap: 1px; }
+    .brand-lockup strong { font-size: 15px; letter-spacing: .005em; }
+    .brand-lockup small { font-size: 8.5px; letter-spacing: .13em; color: #695535; font-weight: 700; white-space: nowrap; }
+    .concept-pill { border-radius: 4px; background: transparent; color: #5D513C; }
+    .tab-count[hidden] { display: none; }
+    .mode-switcher { border-radius: 7px; }
+    .mode-tab { border-radius: 5px; }
+    .rental-layout { flex: 1 1 auto; min-height: 0; width: 100%; max-width: 1320px; display: flex; margin: 0 auto; }
+    .rental-intro { display: none; }
+    .guest-container { min-width: 0; border-radius: 0; box-shadow: none; }
+    .guest-hero { background: var(--rental-dark); color: #FCF5E8; border-color: #35473A; align-items: center; padding: 16px 14px; }
+    .guest-title { font-family: var(--font-editorial); font-weight: 400; letter-spacing: -.035em; font-size: clamp(26px, 7.15vw, 35px); color: #FFF8E9; line-height: 1.08; }
+    .guest-subtitle { color: #D7D6C8; font-size: 13px; margin-top: 6px; }
+    .guest-hero .concept-pill { color: #F2DFB9; border-color: #657160; }
+    .rental-context { display: flex; align-items: center; gap: 10px; padding: 4px 14px; background: #EEE8DB; border-bottom: 1px solid var(--border-subtle); flex-shrink: 0; }
+    .rental-context label { font-size: 11px; font-weight: 750; color: #5D513C; }
+    .rental-context select { color: var(--rental-ink); background: transparent; border: 0; font: inherit; font-size: 16px; min-height: 44px; min-width: 0; max-width: 100%; }
+    .rental-context select:focus-visible { outline: var(--focus-ring); }
+    @media (max-height: 550px) { .guest-subtitle, .chat-eyebrow, .rental-context, .quick-scenarios { display: none; } }
+    .chat-eyebrow { color: var(--rental-gold); font-size: 9px; font-weight: 700; letter-spacing: .15em; margin-bottom: 6px; display: flex; align-items: center; gap: 7px; }
+    .chat-eyebrow span { width: 6px; height: 6px; border-radius: 50%; background: var(--rental-gold); }
+    .chat-log { background: #F5F1E8; overflow-wrap: anywhere; }
+    .msg-row.is-assistant .msg-bubble.is-notice-green { background: var(--color-green-bg); border-color: var(--color-green-border); color: var(--color-green-text); }
+    .msg-row.is-assistant .msg-bubble.is-notice-amber { background: var(--color-amber-bg); border-color: var(--color-amber-border); color: var(--color-amber-text); }
+    .chat-composer { background: var(--rental-dark); color: #FFF8E9; border-color: #35473A; }
+    .chat-composer .scenario-chip { background: #2E3B32; color: #F8EBD2; border-color: #5E6A58; }
+    .chat-composer .scenario-chip:hover { background: #415042; border-color: #C7AC7F; }
+    .chat-composer .field-input { background: #2D3A32; color: #FFF8E9; border-color: #657160; }
+    .chat-composer .field-input::placeholder { color: #D6D5C7; }
+    .chat-composer .field-error-msg { color: #FFD0C0; }
+    .chat-composer :focus-visible { outline-color: #F0D6A3; }
+    .composer-send.btn-primary { background: var(--rental-gold); color: #222D24; border-color: var(--rental-gold); }
+    .composer-send.btn-primary:hover { background: var(--rental-gold-hover); color: #222D24; }
+    .staff-title, .detail-title, .empty-state-title { font-family: var(--font-editorial); font-weight: 400; }
+    .staff-title { font-size: clamp(25px, 5vw, 40px); line-height: 1.12; }
+    .staff-workspace { box-shadow: none; }
+    @media (max-width: 559px) {
+      .brand-row { gap: 5px; }
+      .brand-row .concept-pill { font-size: 9.5px; padding: 3px 5px; }
+      .brand-lockup small { font-size: 7px; letter-spacing: .08em; }
+      .composer-send { padding-inline: 9px; }
+      .chat-log { padding: 12px; }
+      .chat-composer .field-input { padding-inline: 9px; }
+      .quick-scenarios { gap: 5px; padding-bottom: 4px; margin-bottom: 3px; }
+      .chat-composer .scenario-chip { font-size: 11px; padding-inline: 7px; }
+    }
+    @media (min-width: 768px) {
+      .screen-guest { padding: clamp(14px, 2.8vw, 36px) clamp(18px, 4vw, 56px); }
+      .rental-layout { display: grid; grid-template-columns: minmax(240px, .75fr) minmax(0, 1.3fr); gap: clamp(19px, 4.5vw, 68px); }
+      .rental-intro { display: block; min-width: 0; overflow-y: auto; padding: clamp(18px, 5vw, 75px) 2px 12px; }
+      .rental-kicker { color: #775522; font-size: 11px; font-weight: 750; letter-spacing: .18em; }
+      .rental-display { font: 400 clamp(39px, 5.2vw, 75px)/.99 var(--font-editorial); letter-spacing: -.06em; margin: 18px 0; color: var(--rental-ink); }
+      .rental-display span { color: #966B34; }
+      .rental-description { font-size: clamp(14px, 1.35vw, 18px); color: var(--text-secondary); max-width: 34ch; }
+      .rental-rule { width: 50px; border-top: 1px solid #A6824F; margin-top: 26px; }
+      .rental-steps { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+      .rental-steps span { color: #775522; font-size: 11px; font-weight: 750; margin-right: 10px; }
+      .rental-disclaimer { margin-top: 22px; color: var(--text-muted); font-size: 12px; max-width: 44ch; }
+      .guest-container { border: 1px solid #D0C6B3; border-radius: 12px; box-shadow: 0 16px 35px #49351b14; }
+      .guest-hero { padding: 22px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; } }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Постоянная шапка с переключателем экранов -->
+    <header class="app-header">
+      <div class="app-header-inner">
+        <div class="brand-row">
+          <div class="brand">
+            <span class="brand-mark" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 21h18"></path>
+                <path d="M5 21V7l7-4 7 4v14"></path>
+                <path d="M9 21v-6h6v6"></path>
+              </svg>
+            </span>
+            <span class="brand-lockup"><strong class="brand-title">Помощник по аренде</strong><small>КОНЦЕПТ ДЛЯ APART WORLD LIVING</small></span>
+          </div>
+          <span class="concept-pill">Неофициальное демо</span>
+        </div>
+
+        <nav class="mode-switcher" aria-label="Переключение экрана">
+          <button type="button" id="tab-guest" class="mode-tab is-active" aria-pressed="true">
+            <span>Гость</span>
+          </button>
+          <button type="button" id="tab-staff" class="mode-tab" aria-pressed="false">
+            <span>Сотрудник</span>
+            <span id="staff-badge-count" class="tab-count" hidden>0</span>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="app-main">
+      <!-- =====================================================================
+           ЭКРАН «ГОСТЬ»
+           ===================================================================== -->
+      <section id="screen-guest" class="screen screen-guest is-active" aria-label="Экран гостя">
+        <div class="rental-layout">
+          <aside class="rental-intro" aria-label="О демонстрации">
+            <div class="rental-kicker">ПРАГА · ДОЛГОСРОЧНАЯ АРЕНДА</div>
+            <p class="rental-display">Найдите свой<br>дом в Праге<span>.</span></p>
+            <p class="rental-description">Опишите, где и на какой срок хотите остановиться. Помощник соберёт детали в один запрос для команды.</p>
+            <div class="rental-rule"></div>
+            <ol class="rental-steps">
+              <li><span>01</span> Расскажите, что ищете</li>
+              <li><span>02</span> Проверьте детали запроса</li>
+              <li><span>03</span> Передайте его сотруднику</li>
+            </ol>
+            <div class="rental-disclaimer">Неофициальный прототип. Ничего не бронирует и не отправляет в реальные каналы.</div>
+          </aside>
+          <div class="guest-container">
+          <div class="guest-hero">
+            <div class="guest-hero-text">
+              <div class="chat-eyebrow"><span aria-hidden="true"></span> ПОМОЩНИК ПО ПРОЖИВАНИЮ</div>
+              <h1 class="guest-title" id="guest-page-title">Чем помочь с арендой?</h1>
+              <p class="guest-subtitle" id="guest-page-subtitle">Опишите запрос своими словами. Это не бронирование.</p>
+            </div>
+            <span class="concept-pill">Неофициальное демо</span>
+          </div>
+
+          <div class="rental-context">
+            <label for="rental-choice">Предпочтение</label>
+            <select id="rental-choice"><option value="">Подобрать жильё</option><option>Демо · квартира в Карлине</option><option>Демо · квартира в Виноградах</option></select>
+          </div>
+          <div id="chat-log" class="chat-log" role="log" aria-live="polite" aria-label="История переписки"></div>
+
+          <div class="chat-composer">
+            <div id="quick-scenarios" class="quick-scenarios" aria-label="Быстрые сценарии"></div>
+            <form id="chat-form" class="composer-form" novalidate>
+              <div class="composer-input-wrap">
+                <label for="chat-input" class="sr-only">Сообщение</label>
+                <input
+                  id="chat-input"
+                  class="field-input"
+                  type="text"
+                  autocomplete="off"
+                  maxlength="1000"
+                  placeholder="Напишите запрос своими словами…"
+                  aria-describedby="chat-error"
+                >
+              </div>
+              <button type="submit" id="chat-send-btn" class="btn btn-primary composer-send">
+                <span>Отправить</span>
+              </button>
+            </form>
+            <div id="chat-error" class="field-error-msg" role="alert"></div>
+          </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           ЭКРАН «СОТРУДНИК»
+           ===================================================================== -->
+      <section id="screen-staff" class="screen screen-staff" aria-label="Экран сотрудника">
+        <div class="staff-container">
+          <div class="staff-topbar">
+            <div class="staff-topbar-left">
+              <h2 class="staff-title">Очередь заявок</h2>
+              <p class="staff-subtitle" id="staff-subtitle">Тестовые обращения · обработка без отправки гостю</p>
+            </div>
+            <button type="button" id="reset-demo-btn" class="btn btn-danger-outline">
+              <span>Сбросить демо</span>
+            </button>
+          </div>
+
+          <div id="staff-workspace" class="staff-workspace">
+            <aside id="staff-queue-pane" class="staff-queue-pane" aria-label="Список заявок"></aside>
+            <div id="staff-detail-pane" class="staff-detail-pane" aria-label="Карточка заявки"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Модальное окно подтверждения сброса демо -->
+  <div id="reset-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="reset-modal-title">
+    <div class="modal-dialog">
+      <h3 id="reset-modal-title" class="modal-title">Сбросить демо?</h3>
+      <p class="modal-text">
+        Будут очищены только тестовые данные этого сеанса: история чата, очередь заявок и черновики ответов.
+      </p>
+      <div class="modal-actions">
+        <button type="button" id="reset-cancel-btn" class="btn btn-secondary">Отмена</button>
+        <button type="button" id="reset-confirm-btn" class="btn btn-primary">Сбросить данные</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =======================================================================
+         1. CONFIG & CONTENT
+         Все тексты интерфейса, статусы, примеры обращений и демонстрационная
+         база знаний вынесены в отдельные объекты для простой замены.
+         ======================================================================= */
+      var UI_TEXTS = {
+        pageTitle: 'Чем помочь с арендой?',
+        pageSubtitle: 'Опишите запрос своими словами. Это не бронирование.',
+        welcomeMessage:
+          'Здравствуйте! Напишите, какое жильё ищете и сколько вас. Если вы ещё не выбрали квартиру, можно начать с дат и числа гостей.',
+        askDatesPrompt: 'Подскажите, пожалуйста, даты заезда и выезда.',
+        quickTestDateLabel: '10 января 2027 — 10 февраля 2027',
+        summaryPrompt: 'Проверьте, пожалуйста, детали запроса перед передачей сотруднику:',
+        confirmTransferBtn: 'Передать сотруднику',
+        changeDatesBtn: 'Изменить даты',
+        changeDatesPrompt: 'Хорошо, напишите новые даты заезда и выезда.',
+        transferredNotice:
+          'Запрос передан в демо. Это не бронь. Цену и наличие подтверждает сотрудник.',
+        emptyInputError: 'Введите сообщение перед отправкой.',
+        emptyDraftError: 'Текст черновика не может быть пустым.',
+        unknownAnswerIntro:
+          'В демонстрационной базе знаний нет подтверждённого ответа на этот вопрос. Чтобы не выдумывать условия, могу передать ваш вопрос сотруднику.',
+        petAnswerIntro:
+          'В демонстрационной базе знаний нет подтверждённого ответа о проживании с питомцами. Условия зависят от конкретных апартаментов — передать вопрос сотруднику?',
+        handoffConfirmBtn: 'Передать вопрос сотруднику',
+        handoffDoneMessage:
+          'Вопрос передан сотруднику в демо. Сотрудник уточнит условия и подготовит ответ.',
+        emptyQueueTitle: 'Очередь пока пуста',
+        emptyQueueMessage: 'Откройте экран гостя и отправьте тестовый запрос',
+        goToGuestBtn: 'Перейти на экран гостя',
+        backToQueueBtn: 'Назад к заявкам',
+        draftVerifiedBanner:
+          'Черновик зафиксирован как проверенный в демо. В реальный канал ничего не отправляется.'
+      };
+
+      var QUICK_SCENARIOS = [
+        {
+          id: 'month-apt',
+          label: 'Квартира на месяц',
+          text: 'Нас трое, нужна квартира на месяц'
+        },
+        {
+          id: 'checkin-faq',
+          label: 'Как заселиться?',
+          text: 'Как заселиться?'
+        },
+        {
+          id: 'pets-question',
+          label: 'Можно с питомцем?',
+          text: 'Можно с питомцем?'
+        }
+      ];
+
+      var DEMO_FAQ = {
+        checkin: {
+          id: 'checkin',
+          sourceLabel: 'Демо FAQ · Заселение',
+          shortAnswer:
+            'В этом демо показан пример ответа из тестовой базы знаний: конкретный порядок заселения, способ получения ключей и время заезда сотрудник подтверждает индивидуально после согласования заявки.',
+          sourceBody:
+            'Демонстрационная запись базы знаний (не является официальными правилами Apart World). ' +
+            'Реальные адреса объектов, часы заезда, инструкции и коды доступа намеренно не указаны в концепте и в рабочем продукте должны подтягиваться из подтверждённого справочника компании.'
+        }
+      };
+
+      var STATUS_META = {
+        needs_dates: {
+          label: 'Нужны даты',
+          badgeClass: 'status-amber'
+        },
+        needs_staff_answer: {
+          label: 'Нужен ответ сотрудника',
+          badgeClass: 'status-amber'
+        },
+        awaiting_guest_confirm: {
+          label: 'Ждём подтверждения гостя',
+          badgeClass: 'status-waiting'
+        },
+        ready: {
+          label: 'Готово к обработке',
+          badgeClass: 'status-green'
+        },
+        in_progress: {
+          label: 'В работе',
+          badgeClass: 'status-progress'
+        }
+      };
+
+      var MONTHS_RU = [
+        { index: 0, gen: 'января', keys: ['январ', 'янв'] },
+        { index: 1, gen: 'февраля', keys: ['феврал', 'фев'] },
+        { index: 2, gen: 'марта', keys: ['март', 'мар'] },
+        { index: 3, gen: 'апреля', keys: ['апрел', 'апр'] },
+        { index: 4, gen: 'мая', keys: ['мая', 'май'] },
+        { index: 5, gen: 'июня', keys: ['июн'] },
+        { index: 6, gen: 'июля', keys: ['июл'] },
+        { index: 7, gen: 'августа', keys: ['август', 'авг'] },
+        { index: 8, gen: 'сентября', keys: ['сентябр', 'сент', 'сен'] },
+        { index: 9, gen: 'октября', keys: ['октябр', 'окт'] },
+        { index: 10, gen: 'ноября', keys: ['ноябр', 'ноя'] },
+        { index: 11, gen: 'декабря', keys: ['декабр', 'дек'] }
+      ];
+
+      /* =======================================================================
+         2. STATE STORE (Единое состояние в памяти браузера)
+         ======================================================================= */
+      function formatTime(date) {
+        var d = date || new Date();
+        var hh = String(d.getHours()).padStart(2, '0');
+        var mm = String(d.getMinutes()).padStart(2, '0');
+        return hh + ':' + mm;
+      }
+
+      function createInitialState() {
+        return {
+          activeScreen: 'guest', // 'guest' | 'staff'
+          mobileStaffDetailOpen: false,
+          selectedTicketId: null,
+          activeBookingTicketId: null,
+          awaitingDatesForTicketId: null,
+          ticketCounter: 0,
+          messageCounter: 0,
+          tickets: [],
+          messages: [
+            {
+              id: 'msg-welcome',
+              sender: 'assistant',
+              text: UI_TEXTS.welcomeMessage,
+              time: formatTime(new Date()),
+              kind: 'normal'
+            }
+          ]
+        };
+      }
+
+      var state = createInitialState();
+
+      function nextMessageId() {
+        state.messageCounter += 1;
+        return 'msg-' + state.messageCounter;
+      }
+
+      function nextTicketId() {
+        state.ticketCounter += 1;
+        return 'AW-' + String(state.ticketCounter).padStart(2, '0');
+      }
+
+      function getTicketById(id) {
+        if (!id) return null;
+        for (var i = 0; i < state.tickets.length; i += 1) {
+          if (state.tickets[i].id === id) return state.tickets[i];
+        }
+        return null;
+      }
+
+      function appendMessage(msg) {
+        var item = Object.assign(
+          {
+            id: nextMessageId(),
+            time: formatTime(new Date()),
+            kind: 'normal'
+          },
+          msg
+        );
+        state.messages.push(item);
+        return item;
+      }
+
+      function appendTranscript(ticket, author, text) {
+        if (!ticket) return;
+        ticket.transcript.push({
+          author: author,
+          text: text,
+          time: formatTime(new Date())
+        });
+        ticket.updatedAt = formatTime(new Date());
+      }
+
+      /* =======================================================================
+         3. PARSERS & REPLACEABLE MESSAGE PROCESSOR
+         В будущем можно заменить только объект MessageProcessor на адаптер
+         к реальному серверу / LLM, не переписывая верстку и рендеринг.
+         ======================================================================= */
+      function pluralize(n, one, few, many) {
+        var mod10 = n % 10;
+        var mod100 = n % 100;
+        if (mod10 === 1 && mod100 !== 11) return n + ' ' + one;
+        if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return n + ' ' + few;
+        return n + ' ' + many;
+      }
+
+      function formatRuDate(day, monthIndex, year) {
+        return day + ' ' + MONTHS_RU[monthIndex].gen + ' ' + year;
+      }
+
+      function makeValidDate(year, monthIndex, day) {
+        if (year < 2024 || year > 2035) return null;
+        if (monthIndex < 0 || monthIndex > 11) return null;
+        if (day < 1 || day > 31) return null;
+        var dt = new Date(year, monthIndex, day);
+        if (
+          dt.getFullYear() !== year ||
+          dt.getMonth() !== monthIndex ||
+          dt.getDate() !== day
+        ) {
+          return null;
+        }
+        return dt;
+      }
+
+      function findMonthIndex(word) {
+        var clean = word.toLowerCase().replace(/[^а-яё]/g, '');
+        if (!clean) return -1;
+        for (var i = 0; i < MONTHS_RU.length; i += 1) {
+          var keys = MONTHS_RU[i].keys;
+          for (var j = 0; j < keys.length; j += 1) {
+            if (clean.indexOf(keys[j]) === 0) {
+              return MONTHS_RU[i].index;
+            }
+          }
+        }
+        return -1;
+      }
+
+      function parseDateRange(rawText) {
+        var text = String(rawText || '').trim();
+        var tokens = [];
+
+        // 1) ISO format YYYY-MM-DD
+        var isoRe = /\b(20\d{2})-(\d{1,2})-(\d{1,2})\b/g;
+        var m;
+        while ((m = isoRe.exec(text)) !== null) {
+          tokens.push({
+            pos: m.index,
+            day: parseInt(m[3], 10),
+            monthIndex: parseInt(m[2], 10) - 1,
+            year: parseInt(m[1], 10)
+          });
+        }
+
+        // 2) Numeric DD.MM.YYYY or DD/MM/YYYY
+        var numRe = /\b(\d{1,2})[./](\d{1,2})[./](20\d{2})\b/g;
+        while ((m = numRe.exec(text)) !== null) {
+          tokens.push({
+            pos: m.index,
+            day: parseInt(m[1], 10),
+            monthIndex: parseInt(m[2], 10) - 1,
+            year: parseInt(m[3], 10)
+          });
+        }
+
+        // 3) Russian text dates: "10 января 2027" or "10 января"
+        var ruRe = /(?:^|[^0-9])(\d{1,2})\s+([а-яёА-ЯЁ]{3,12})(?:\s+(20\d{2}))?(?=$|[^а-яёА-ЯЁ0-9])/g;
+        while ((m = ruRe.exec(text)) !== null) {
+          var mIdx = findMonthIndex(m[2]);
+          if (mIdx !== -1) {
+            tokens.push({
+              pos: m.index,
+              day: parseInt(m[1], 10),
+              monthIndex: mIdx,
+              year: m[3] ? parseInt(m[3], 10) : null
+            });
+          }
+        }
+
+        tokens.sort(function (a, b) {
+          return a.pos - b.pos;
+        });
+
+        if (tokens.length === 0) {
+          return {
+            status: 'unrecognized',
+            reason:
+              'Не удалось распознать даты заезда и выезда. Напишите, пожалуйста, обе даты, например: 10 января 2027 — 10 февраля 2027.'
+          };
+        }
+
+        if (tokens.length === 1) {
+          var single = tokens[0];
+          var singleYear = single.year || 2027;
+          if (!makeValidDate(singleYear, single.monthIndex, single.day)) {
+            return {
+              status: 'invalid_calendar',
+              reason: 'Указана несуществующая календарная дата. Проверьте, пожалуйста, день и месяц и напишите обе даты.'
+            };
+          }
+          return {
+            status: 'missing_checkout',
+            reason:
+              'Вижу только одну дату. Подскажите, пожалуйста, и дату заезда, и дату выезда (например: 10 января 2027 — 10 февраля 2027).'
+          };
+        }
+
+        var first = tokens[0];
+        var second = tokens[1];
+
+        // Если год указан только у одной из дат — аккуратно наследуем
+        if (first.year && !second.year) {
+          second.year = second.monthIndex < first.monthIndex ? first.year + 1 : first.year;
+        } else if (!first.year && second.year) {
+          first.year = first.monthIndex > second.monthIndex ? second.year - 1 : second.year;
+        } else if (!first.year && !second.year) {
+          first.year = 2027;
+          second.year = second.monthIndex < first.monthIndex ? 2028 : 2027;
+        }
+
+        var dIn = makeValidDate(first.year, first.monthIndex, first.day);
+        var dOut = makeValidDate(second.year, second.monthIndex, second.day);
+
+        if (!dIn || !dOut) {
+          return {
+            status: 'invalid_calendar',
+            reason:
+              'Одна из дат не существует в календаре. Проверьте, пожалуйста, числа и напишите даты заезда и выезда снова.'
+          };
+        }
+
+        if (dOut.getTime() <= dIn.getTime()) {
+          return {
+            status: 'checkout_before_checkin',
+            reason:
+              'Дата выезда должна быть позже даты заезда. Проверьте, пожалуйста, даты и напишите их ещё раз.'
+          };
+        }
+
+        return {
+          status: 'ok',
+          checkIn: formatRuDate(first.day, first.monthIndex, first.year),
+          checkOut: formatRuDate(second.day, second.monthIndex, second.year)
+        };
+      }
+
+      function extractBookingFields(rawText) {
+        var text = String(rawText || '').toLowerCase();
+        var guests = null;
+        var housingType = null;
+        var duration = null;
+
+        // Гости (используем кириллически-безопасные границы слов вместо ASCII \b)
+        var guestNumMatch = text.match(/(?:^|[^0-9])(\d{1,2})\s*(?:гост|чел|взросл|персон)/);
+        if (guestNumMatch) {
+          var n = parseInt(guestNumMatch[1], 10);
+          if (n >= 1 && n <= 20) guests = n;
+        } else if (/(?:^|[^а-яё])(?:трое|втро[её]м|троих|нас\s+три)(?=$|[^а-яё])/.test(text)) {
+          guests = 3;
+        } else if (/(?:^|[^а-яё])(?:двое|вдво[её]м|двоих|нас\s+два)(?=$|[^а-яё])/.test(text)) {
+          guests = 2;
+        } else if (/(?:^|[^а-яё])(?:четверо|вчетвером|четверых|нас\s+четыре)(?=$|[^а-яё])/.test(text)) {
+          guests = 4;
+        } else if (/(?:^|[^а-яё])(?:пятеро|впятером|пятерых)(?=$|[^а-яё])/.test(text)) {
+          guests = 5;
+        } else if (/(?:^|[^а-яё])(?:один|одна|одному|одной|для\s+одного)(?=$|[^а-яё])/.test(text)) {
+          guests = 1;
+        }
+
+        // Тип жилья
+        if (/студи/.test(text)) {
+          housingType = 'Студия';
+        } else if (/апартамент/.test(text)) {
+          housingType = 'Апартаменты';
+        } else if (/комнат/.test(text)) {
+          housingType = 'Комната';
+        } else if (/квартир/.test(text)) {
+          housingType = 'Квартира';
+        } else if (/жиль/.test(text)) {
+          housingType = 'Жильё';
+        }
+
+        // Срок
+        var monthNumMatch = text.match(/на\s+(\d{1,2})\s*месяц/);
+        var weekNumMatch = text.match(/на\s+(\d{1,2})\s*недел/);
+        var dayNumMatch = text.match(/на\s+(\d{1,3})\s*(?:дн|ден|суток|сутк|ноч)/);
+
+        if (monthNumMatch) {
+          duration = pluralize(parseInt(monthNumMatch[1], 10), 'месяц', 'месяца', 'месяцев');
+        } else if (/(?:^|[^а-яё])(?:на\s+месяц|на\s+один\s+месяц|месяц)(?=$|[^а-яё])/.test(text)) {
+          duration = '1 месяц';
+        } else if (/полгода/.test(text)) {
+          duration = '6 месяцев';
+        } else if (weekNumMatch) {
+          duration = pluralize(parseInt(weekNumMatch[1], 10), 'неделя', 'недели', 'недель');
+        } else if (/на\s+недел/.test(text)) {
+          duration = '1 неделя';
+        } else if (dayNumMatch) {
+          duration = pluralize(parseInt(dayNumMatch[1], 10), 'день', 'дня', 'дней');
+        }
+
+        return {
+          guests: guests,
+          housingType: housingType,
+          duration: duration
+        };
+      }
+
+      function buildStaffDraft(ticket) {
+        if (ticket.kind === 'question') {
+          return (
+            'Здравствуйте! Спасибо за ваш вопрос: «' +
+            ticket.originalMessage +
+            '». Уточню условия по подходящим апартаментам и вернусь к вам с точным ответом.'
+          );
+        }
+
+        var parts = [];
+        if (ticket.housingType) parts.push(ticket.housingType.toLowerCase());
+        if (ticket.guests) parts.push('для ' + pluralize(ticket.guests, 'гостя', 'гостей', 'гостей'));
+        if (ticket.duration) parts.push('на срок ' + ticket.duration);
+        var summaryStr = parts.length ? parts.join(', ') : 'проживание';
+
+        if (!ticket.checkIn || !ticket.checkOut) {
+          return (
+            'Здравствуйте! Получили ваш запрос на ' +
+            summaryStr +
+            '. Подскажите, пожалуйста, точные даты заезда и выезда, чтобы я смог(ла) проверить наличие и стоимость.'
+          );
+        }
+
+        return (
+          'Здравствуйте! Спасибо за обращение по запросу: ' +
+          summaryStr +
+          ', даты ' +
+          ticket.checkIn +
+          ' — ' +
+          ticket.checkOut +
+          '. Проверяю наличие подходящих вариантов и актуальную стоимость — скоро вернусь с предложением.'
+        );
+      }
+
+      function isFaqCheckinIntent(text) {
+        var low = text.toLowerCase();
+        return /(как\s+засел|заселитьс|заселени|чек-?ин|check-?in|получ.*ключ)/.test(low);
+      }
+
+      function isPetQuestionIntent(text) {
+        var low = text.toLowerCase();
+        return /(питомц|питомец|животн|собак|кошк|котом|псом|pets?)/.test(low);
+      }
+
+      function isBookingIntent(text) {
+        var low = text.toLowerCase();
+        var fields = extractBookingFields(low);
+        var hasBookingVerb = /(нужн|снять|ищу|ищем|хочу|хотим|проживан|бронь|забронир|аренд)/.test(low);
+        return Boolean(fields.housingType || (fields.guests && fields.duration) || (hasBookingVerb && (fields.guests || fields.duration)));
+      }
+
+      // REPLACE HERE: При подключении сервера замените методы этого объекта
+      var MessageProcessor = {
+        handleGuestMessage: function (rawText) {
+          var text = String(rawText || '').trim();
+          if (!text) return;
+
+          // Записываем сообщение гостя
+          appendMessage({
+            sender: 'guest',
+            text: text
+          });
+
+          // 1) Сценарий FAQ: «Как заселиться?»
+          if (isFaqCheckinIntent(text)) {
+            var faq = DEMO_FAQ.checkin;
+            var openBooking = getTicketById(state.awaitingDatesForTicketId);
+            var answerText = faq.shortAnswer;
+            if (openBooking) {
+              answerText +=
+                ' Для вашего открытого запроса на проживание по-прежнему можно указать даты заезда и выезда.';
+            }
+            appendMessage({
+              sender: 'assistant',
+              text: answerText,
+              faqSource: {
+                id: faq.id,
+                label: faq.sourceLabel,
+                body: faq.sourceBody,
+                expanded: false
+              }
+            });
+            return;
+          }
+
+          // 2) Сценарий «Можно с питомцем?»
+          if (isPetQuestionIntent(text)) {
+            appendMessage({
+              sender: 'assistant',
+              text: UI_TEXTS.petAnswerIntro,
+              handoff: {
+                originalQuestion: text,
+                handled: false,
+                ticketId: null
+              }
+            });
+            return;
+          }
+
+          // 3) Если сейчас ждём даты по активной заявке (и это не новый отдельный запрос с типом жилья)
+          var waitingTicket = getTicketById(state.awaitingDatesForTicketId);
+          if (waitingTicket && !isBookingIntent(text) && !extractBookingFields(text).guests) {
+            appendTranscript(waitingTicket, 'Гость', text);
+            var parsed = parseDateRange(text);
+
+            if (parsed.status !== 'ok') {
+              waitingTicket.missingReason = parsed.reason;
+              if (waitingTicket.status !== 'in_progress') {
+                waitingTicket.status = 'needs_dates';
+              } else {
+                waitingTicket.previousStatus = 'needs_dates';
+              }
+              appendTranscript(waitingTicket, 'Помощник', parsed.reason);
+              appendMessage({
+                sender: 'assistant',
+                text: parsed.reason,
+                kind: 'notice-amber',
+                showQuickTestDate: true
+              });
+              return;
+            }
+
+            // Корректные даты — обновляем ТУ ЖЕ карточку
+            waitingTicket.checkIn = parsed.checkIn;
+            waitingTicket.checkOut = parsed.checkOut;
+            waitingTicket.missingReason = '';
+            waitingTicket.guestConfirmed = false;
+            if (waitingTicket.status !== 'in_progress') {
+              waitingTicket.status = 'awaiting_guest_confirm';
+            } else {
+              waitingTicket.previousStatus = 'awaiting_guest_confirm';
+            }
+
+            if (!waitingTicket.draftEditedManually) {
+              waitingTicket.draft = buildStaffDraft(waitingTicket);
+              waitingTicket.draftVerified = false;
+            }
+
+            state.awaitingDatesForTicketId = null;
+
+            appendTranscript(
+              waitingTicket,
+              'Помощник',
+              'Даты сохранены: ' + parsed.checkIn + ' — ' + parsed.checkOut + '. Ожидаем подтверждения гостя.'
+            );
+
+            appendMessage({
+              sender: 'assistant',
+              text: UI_TEXTS.summaryPrompt,
+              summaryCard: {
+                ticketId: waitingTicket.id,
+                resolved: false,
+                resolutionText: ''
+              }
+            });
+            return;
+          }
+
+          // 4) Главный сценарий: запрос на проживание
+          var pending = getTicketById(state.activeBookingTicketId);
+          var extracted = extractBookingFields(text);
+          if (isBookingIntent(text) || (pending && !pending.guestConfirmed && (extracted.guests || extracted.housingType))) {
+            var preferredHome = dom.rentalChoice.value;
+            if (preferredHome && !extracted.housingType) extracted.housingType = 'Квартира';
+            var inlineDates = parseDateRange(text);
+            var hasInlineDates = inlineDates.status === 'ok';
+
+            // Если есть незакрытый черновик без подтверждения — обновляем его, иначе создаём новую заявку
+            var ticket = getTicketById(state.activeBookingTicketId);
+            if (!ticket || ticket.guestConfirmed) {
+              ticket = {
+                id: nextTicketId(),
+                kind: 'booking',
+                createdAt: formatTime(new Date()),
+                updatedAt: formatTime(new Date()),
+                originalMessage: text,
+                guests: extracted.guests,
+                housingType: extracted.housingType,
+                preferredHome: preferredHome || null,
+                duration: extracted.duration,
+                checkIn: hasInlineDates ? inlineDates.checkIn : null,
+                checkOut: hasInlineDates ? inlineDates.checkOut : null,
+                status: hasInlineDates ? 'awaiting_guest_confirm' : 'needs_dates',
+                previousStatus: null,
+                missingReason: hasInlineDates ? '' : 'Не указаны даты заезда и выезда.',
+                guestConfirmed: false,
+                transcript: [],
+                draft: '',
+                draftEditedManually: false,
+                draftVerified: false
+              };
+              ticket.draft = buildStaffDraft(ticket);
+              state.tickets.unshift(ticket);
+              state.selectedTicketId = ticket.id;
+              state.activeBookingTicketId = ticket.id;
+            } else {
+              if (extracted.guests) ticket.guests = extracted.guests;
+              if (extracted.housingType) ticket.housingType = extracted.housingType;
+              if (preferredHome) ticket.preferredHome = preferredHome;
+              if (!hasInlineDates && !/\d{4}|январ|феврал|март|апрел|май|мая|июн|июл|август|сентябр|октябр|ноябр|декабр/i.test(text) && ticket.checkIn && ticket.checkOut) hasInlineDates = true;
+              if (extracted.duration) ticket.duration = extracted.duration;
+              if (hasInlineDates) {
+                ticket.checkIn = inlineDates.checkIn;
+                ticket.checkOut = inlineDates.checkOut;
+                ticket.missingReason = '';
+                ticket.status = ticket.status === 'in_progress' ? 'in_progress' : 'awaiting_guest_confirm';
+                if (ticket.status === 'in_progress') ticket.previousStatus = 'awaiting_guest_confirm';
+              }
+              if (!ticket.draftEditedManually) {
+                ticket.draft = buildStaffDraft(ticket);
+                ticket.draftVerified = false;
+              }
+            }
+
+            appendTranscript(ticket, 'Гость', text);
+
+            if (hasInlineDates) {
+              state.awaitingDatesForTicketId = null;
+              appendTranscript(ticket, 'Помощник', 'Параметры и даты сохранены. Ожидаем подтверждения гостя.');
+              appendMessage({
+                sender: 'assistant',
+                text: UI_TEXTS.summaryPrompt,
+                summaryCard: {
+                  ticketId: ticket.id,
+                  resolved: false,
+                  resolutionText: ''
+                }
+              });
+            } else {
+              state.awaitingDatesForTicketId = ticket.id;
+              var replyLead = [];
+              if (ticket.housingType) replyLead.push(ticket.housingType.toLowerCase());
+              if (ticket.guests) replyLead.push(pluralize(ticket.guests, 'гость', 'гостя', 'гостей'));
+              if (ticket.duration) replyLead.push('срок ' + ticket.duration);
+              var assistantReply =
+                (replyLead.length ? 'Зафиксировал: ' + replyLead.join(', ') + '. ' : '') +
+                UI_TEXTS.askDatesPrompt;
+
+              appendTranscript(ticket, 'Помощник', assistantReply);
+              appendMessage({
+                sender: 'assistant',
+                text: assistantReply,
+                showQuickTestDate: true
+              });
+            }
+            return;
+          }
+
+          // 5) Произвольный неподдерживаемый текст — честный маршрут без имитации универсального ИИ
+          appendMessage({
+            sender: 'assistant',
+            text: UI_TEXTS.unknownAnswerIntro,
+            handoff: {
+              originalQuestion: text,
+              handled: false,
+              ticketId: null
+            }
+          });
+        },
+
+        confirmBookingTransfer: function (msgId) {
+          var msg = findMessage(msgId);
+          if (!msg || !msg.summaryCard || msg.summaryCard.resolved) return;
+
+          var ticket = getTicketById(msg.summaryCard.ticketId);
+          if (!ticket || !ticket.checkIn || !ticket.checkOut || !ticket.guests || !ticket.housingType) return;
+
+          // Защита от дублей и повторных кликов
+          if (ticket.guestConfirmed) {
+            msg.summaryCard.resolved = true;
+            msg.summaryCard.resolutionText = 'Передано сотруднику';
+            return;
+          }
+
+          ticket.guestConfirmed = true;
+          ticket.missingReason = '';
+          if (ticket.status !== 'in_progress') {
+            ticket.status = 'ready';
+          } else {
+            ticket.previousStatus = 'ready';
+          }
+          if (!ticket.draftEditedManually) {
+            ticket.draft = buildStaffDraft(ticket);
+            ticket.draftVerified = false;
+          }
+
+          msg.summaryCard.resolved = true;
+          msg.summaryCard.resolutionText = 'Запрос передан сотруднику';
+          state.awaitingDatesForTicketId = null;
+
+          appendTranscript(ticket, 'Гость', 'Подтвердил(а) передачу запроса сотруднику.');
+          appendTranscript(ticket, 'Система (демо)', UI_TEXTS.transferredNotice);
+
+          appendMessage({
+            sender: 'assistant',
+            text: UI_TEXTS.transferredNotice,
+            kind: 'notice-green'
+          });
+        },
+
+        requestDateChange: function (msgId) {
+          var msg = findMessage(msgId);
+          if (!msg || !msg.summaryCard || msg.summaryCard.resolved) return;
+
+          var ticket = getTicketById(msg.summaryCard.ticketId);
+          if (!ticket || ticket.guestConfirmed) return;
+
+          msg.summaryCard.resolved = true;
+          msg.summaryCard.resolutionText = 'Вы выбрали изменить даты';
+
+          ticket.checkIn = null;
+          ticket.checkOut = null;
+          ticket.missingReason = 'Гость меняет даты заезда и выезда — ждём уточнение.';
+          if (ticket.status !== 'in_progress') {
+            ticket.status = 'needs_dates';
+          } else {
+            ticket.previousStatus = 'needs_dates';
+          }
+          if (!ticket.draftEditedManually) {
+            ticket.draft = buildStaffDraft(ticket);
+            ticket.draftVerified = false;
+          }
+
+          state.awaitingDatesForTicketId = ticket.id;
+
+          appendTranscript(ticket, 'Гость', 'Запросил(а) изменение дат.');
+          appendTranscript(ticket, 'Помощник', UI_TEXTS.changeDatesPrompt);
+
+          appendMessage({
+            sender: 'assistant',
+            text: UI_TEXTS.changeDatesPrompt,
+            showQuickTestDate: true
+          });
+        },
+
+        confirmQuestionHandoff: function (msgId) {
+          var msg = findMessage(msgId);
+          if (!msg || !msg.handoff || msg.handoff.handled) return;
+
+          // Защита от дублей
+          msg.handoff.handled = true;
+
+          var ticket = {
+            id: nextTicketId(),
+            kind: 'question',
+            createdAt: formatTime(new Date()),
+            updatedAt: formatTime(new Date()),
+            originalMessage: msg.handoff.originalQuestion,
+            guests: null,
+            housingType: null,
+            duration: null,
+            checkIn: null,
+            checkOut: null,
+            status: 'needs_staff_answer',
+            previousStatus: null,
+            missingReason: 'В демонстрационной базе знаний нет подтверждённого ответа — требуется комментарий сотрудника.',
+            guestConfirmed: true,
+            transcript: [
+              {
+                author: 'Гость',
+                text: msg.handoff.originalQuestion,
+                time: formatTime(new Date())
+              },
+              {
+                author: 'Гость',
+                text: 'Подтвердил(а) передачу вопроса сотруднику.',
+                time: formatTime(new Date())
+              }
+            ],
+            draft: '',
+            draftEditedManually: false,
+            draftVerified: false
+          };
+          ticket.draft = buildStaffDraft(ticket);
+
+          msg.handoff.ticketId = ticket.id;
+          state.tickets.unshift(ticket);
+          if (!state.selectedTicketId) {
+            state.selectedTicketId = ticket.id;
+          }
+
+          appendMessage({
+            sender: 'assistant',
+            text: UI_TEXTS.handoffDoneMessage,
+            kind: 'notice-green'
+          });
+        }
+      };
+
+      function findMessage(msgId) {
+        for (var i = 0; i < state.messages.length; i += 1) {
+          if (state.messages[i].id === msgId) return state.messages[i];
+        }
+        return null;
+      }
+
+      /* =======================================================================
+         4. SAFE DOM & SVG HELPERS (Только textContent и createElement, безопасная вставка текста)
+         ======================================================================= */
+      function el(tag, props, children) {
+        var node = document.createElement(tag);
+        if (props) {
+          Object.keys(props).forEach(function (key) {
+            var val = props[key];
+            if (val === undefined || val === null) return;
+            if (key === 'className') {
+              node.className = val;
+            } else if (key === 'text') {
+              node.textContent = val;
+            } else if (key.indexOf('on') === 0 && typeof val === 'function') {
+              node.addEventListener(key.slice(2).toLowerCase(), val);
+            } else if (key === 'disabled' || key === 'hidden') {
+              node[key] = Boolean(val);
+            } else {
+              node.setAttribute(key, String(val));
+            }
+          });
+        }
+        if (children) {
+          (Array.isArray(children) ? children : [children]).forEach(function (child) {
+            if (child === null || child === undefined) return;
+            if (typeof child === 'string') {
+              node.appendChild(document.createTextNode(child));
+            } else {
+              node.appendChild(child);
+            }
+          });
+        }
+        return node;
+      }
+
+      function createSvgIcon(name, size) {
+        var ns = 'http://www.w3.org/2000/svg';
+        var svg = document.createElementNS(ns, 'svg');
+        var s = size || 16;
+        svg.setAttribute('width', String(s));
+        svg.setAttribute('height', String(s));
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('fill', 'none');
+        svg.setAttribute('stroke', 'currentColor');
+        svg.setAttribute('stroke-width', '2');
+        svg.setAttribute('stroke-linecap', 'round');
+        svg.setAttribute('stroke-linejoin', 'round');
+        svg.setAttribute('aria-hidden', 'true');
+
+        var paths = {
+          calendar: [
+            'M8 2v4', 'M16 2v4', 'M3 10h18',
+            'M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z'
+          ],
+          book: [
+            'M4 19.5A2.5 2.5 0 0 1 6.5 17H20',
+            'M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z'
+          ],
+          chevron: ['M6 9l6 6 6-6'],
+          arrowLeft: ['M19 12H5', 'M12 19l-7-7 7-7'],
+          alert: ['M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z', 'M12 9v4', 'M12 17h.01'],
+          check: ['M20 6L9 17l-5-5'],
+          clock: ['M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z', 'M12 6v6l4 2'],
+          inbox: ['M22 12h-6l-2 3h-4l-2-3H2', 'M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z']
+        };
+
+        (paths[name] || []).forEach(function (d) {
+          var p = document.createElementNS(ns, 'path');
+          p.setAttribute('d', d);
+          svg.appendChild(p);
+        });
+        return svg;
+      }
+
+      function createStatusBadge(statusKey) {
+        var meta = STATUS_META[statusKey] || STATUS_META.needs_dates;
+        return el('span', { className: 'status-badge ' + meta.badgeClass }, [
+          el('span', { className: 'status-dot', 'aria-hidden': 'true' }),
+          el('span', { text: meta.label })
+        ]);
+      }
+
+      /* =======================================================================
+         5. RENDERERS
+         ======================================================================= */
+      var dom = {
+        tabGuest: document.getElementById('tab-guest'),
+        tabStaff: document.getElementById('tab-staff'),
+        staffBadgeCount: document.getElementById('staff-badge-count'),
+        screenGuest: document.getElementById('screen-guest'),
+        screenStaff: document.getElementById('screen-staff'),
+        chatLog: document.getElementById('chat-log'),
+        rentalChoice: document.getElementById('rental-choice'),
+        quickScenarios: document.getElementById('quick-scenarios'),
+        chatForm: document.getElementById('chat-form'),
+        chatInput: document.getElementById('chat-input'),
+        chatError: document.getElementById('chat-error'),
+        staffWorkspace: document.getElementById('staff-workspace'),
+        staffQueuePane: document.getElementById('staff-queue-pane'),
+        staffDetailPane: document.getElementById('staff-detail-pane'),
+        resetDemoBtn: document.getElementById('reset-demo-btn'),
+        resetModal: document.getElementById('reset-modal'),
+        resetCancelBtn: document.getElementById('reset-cancel-btn'),
+        resetConfirmBtn: document.getElementById('reset-confirm-btn')
+      };
+
+      function clearNode(node) {
+        while (node.firstChild) {
+          node.removeChild(node.firstChild);
+        }
+      }
+
+      function renderQuickScenarios() {
+        clearNode(dom.quickScenarios);
+        QUICK_SCENARIOS.forEach(function (item) {
+          var btn = el('button', {
+            type: 'button',
+            className: 'scenario-chip',
+            text: item.label,
+            onClick: function () {
+              dom.chatInput.value = item.text;
+              clearChatError();
+              dom.chatInput.focus();
+              try {
+                dom.chatInput.setSelectionRange(item.text.length, item.text.length);
+              } catch (e) {}
+            }
+          });
+          dom.quickScenarios.appendChild(btn);
+        });
+      }
+
+      function renderHeader() {
+        var isGuest = state.activeScreen === 'guest';
+        dom.tabGuest.classList.toggle('is-active', isGuest);
+        dom.tabGuest.setAttribute('aria-pressed', String(isGuest));
+        dom.tabStaff.classList.toggle('is-active', !isGuest);
+        dom.tabStaff.setAttribute('aria-pressed', String(!isGuest));
+
+        dom.screenGuest.classList.toggle('is-active', isGuest);
+        dom.screenStaff.classList.toggle('is-active', !isGuest);
+
+        var count = state.tickets.length;
+        dom.staffBadgeCount.textContent = String(count);
+        dom.staffBadgeCount.hidden = count === 0;
+      }
+
+      function renderGuestChat(scrollToBottom) {
+        clearNode(dom.chatLog);
+
+        state.messages.forEach(function (msg, idx) {
+          var isGuest = msg.sender === 'guest';
+          var row = el('div', {
+            className: 'msg-row ' + (isGuest ? 'is-guest' : 'is-assistant')
+          });
+
+          row.appendChild(
+            el('div', { className: 'msg-meta' }, [
+              el('span', { text: isGuest ? 'Вы' : 'Помощник · демо' }),
+              el('span', { text: msg.time })
+            ])
+          );
+
+          var bubbleClass = 'msg-bubble';
+          if (msg.kind === 'notice-green') bubbleClass += ' is-notice-green';
+          if (msg.kind === 'notice-amber') bubbleClass += ' is-notice-amber';
+
+          row.appendChild(el('div', { className: bubbleClass, text: msg.text }));
+
+          // Быстрый тестовый ответ с датами (показываем только на актуальном сообщении, пока ждём даты)
+          if (msg.showQuickTestDate && state.awaitingDatesForTicketId && idx === state.messages.length - 1) {
+            var dateWrap = el('div', { className: 'msg-widget' }, [
+              el(
+                'button',
+                {
+                  type: 'button',
+                  className: 'btn quick-date-btn',
+                  onClick: function () {
+                    MessageProcessor.handleGuestMessage(UI_TEXTS.quickTestDateLabel);
+                    renderAll(true);
+                  }
+                },
+                [
+                  createSvgIcon('calendar', 15),
+                  el('span', { text: UI_TEXTS.quickTestDateLabel })
+                ]
+              )
+            ]);
+            row.appendChild(dateWrap);
+          }
+
+          // Карточка сводки перед передачей сотруднику
+          if (msg.summaryCard) {
+            var ticket = getTicketById(msg.summaryCard.ticketId);
+            var card = el('div', { className: 'summary-card' });
+            card.appendChild(el('p', { className: 'summary-card-title', text: 'Сводка запроса' }));
+
+            if (ticket) {
+              var rows = [
+                ['Гости', ticket.guests ? pluralize(ticket.guests, 'гость', 'гостя', 'гостей') : 'Не указано'],
+                ['Тип жилья', ticket.housingType || 'Не указано'],
+                ['Объект', ticket.preferredHome || 'Подобрать жильё'],
+                ['Срок', ticket.duration || 'Не указано'],
+                ['Заезд', ticket.checkIn || 'Не указано'],
+                ['Выезд', ticket.checkOut || 'Не указано']
+              ];
+              var ul = el('ul', { className: 'summary-list' });
+              rows.forEach(function (pair) {
+                ul.appendChild(
+                  el('li', null, [
+                    el('span', { className: 'summary-key', text: pair[0] }),
+                    el('span', { className: 'summary-val', text: pair[1] })
+                  ])
+                );
+              });
+              card.appendChild(ul);
+            }
+
+            if (msg.summaryCard.resolved) {
+              card.appendChild(
+                el('div', { className: 'widget-done-note' }, [
+                  createSvgIcon('check', 15),
+                  el('span', { text: msg.summaryCard.resolutionText })
+                ])
+              );
+            } else {
+              var missing = ticket && (!ticket.guests || !ticket.housingType || !ticket.checkIn || !ticket.checkOut);
+              if (missing) card.appendChild(el('p', {className:'summary-key', text:'Уточните число гостей и тип жилья в чате, если они не указаны. Для передачи также нужны обе даты.'}));
+              card.appendChild(
+                el('div', { className: 'summary-actions' }, [
+                  el('button', {
+                    type: 'button',
+                    className: 'btn btn-primary',
+                    text: UI_TEXTS.confirmTransferBtn,
+                    disabled: Boolean(missing),
+                    onClick: function () {
+                      MessageProcessor.confirmBookingTransfer(msg.id);
+                      renderAll(true);
+                    }
+                  }),
+                  el('button', {
+                    type: 'button',
+                    className: 'btn btn-secondary',
+                    text: UI_TEXTS.changeDatesBtn,
+                    onClick: function () {
+                      MessageProcessor.requestDateChange(msg.id);
+                      renderAll(true);
+                    }
+                  })
+                ])
+              );
+            }
+            row.appendChild(card);
+          }
+
+          // Источник Демо FAQ (раскрывается по нажатию)
+          if (msg.faqSource) {
+            var faqWrap = el('div', { className: 'faq-source-wrap' });
+            var bodyId = 'faq-body-' + msg.id;
+            var toggleBtn = el(
+              'button',
+              {
+                type: 'button',
+                className: 'btn faq-source-btn',
+                'aria-expanded': String(Boolean(msg.faqSource.expanded)),
+                'aria-controls': bodyId,
+                onClick: function () {
+                  msg.faqSource.expanded = !msg.faqSource.expanded;
+                  renderGuestChat(false);
+                }
+              },
+              [
+                el('span', { style: 'display:inline-flex;align-items:center;gap:8px;' }, [
+                  createSvgIcon('book', 15),
+                  el('span', { text: msg.faqSource.label })
+                ]),
+                el('span', { className: 'faq-chevron' }, [createSvgIcon('chevron', 16)])
+              ]
+            );
+
+            var faqBody = el(
+              'div',
+              {
+                id: bodyId,
+                className: 'faq-source-body' + (msg.faqSource.expanded ? ' is-open' : '')
+              },
+              [
+                el('span', { className: 'faq-source-label', text: 'Демонстрационная база знаний' }),
+                el('p', { text: msg.faqSource.body })
+              ]
+            );
+
+            faqWrap.appendChild(toggleBtn);
+            faqWrap.appendChild(faqBody);
+            row.appendChild(faqWrap);
+          }
+
+          // Передача неизвестного вопроса / вопроса про питомца сотруднику
+          if (msg.handoff) {
+            var hCard = el('div', { className: 'handoff-card' });
+            if (msg.handoff.handled) {
+              hCard.appendChild(
+                el('div', { className: 'widget-done-note' }, [
+                  createSvgIcon('check', 15),
+                  el('span', { text: 'Вопрос передан в очередь сотрудника (' + msg.handoff.ticketId + ')' })
+                ])
+              );
+            } else {
+              hCard.appendChild(
+                el('div', { className: 'handoff-actions' }, [
+                  el('button', {
+                    type: 'button',
+                    className: 'btn btn-primary',
+                    text: UI_TEXTS.handoffConfirmBtn,
+                    onClick: function () {
+                      MessageProcessor.confirmQuestionHandoff(msg.id);
+                      renderAll(true);
+                    }
+                  })
+                ])
+              );
+            }
+            row.appendChild(hCard);
+          }
+
+          dom.chatLog.appendChild(row);
+        });
+
+        if (scrollToBottom) {
+          dom.chatLog.scrollTop = dom.chatLog.scrollHeight;
+        }
+      }
+
+      function renderStaffView() {
+        clearNode(dom.staffQueuePane);
+        clearNode(dom.staffDetailPane);
+
+        // Если очередь пуста
+        if (state.tickets.length === 0) {
+          state.selectedTicketId = null;
+          state.mobileStaffDetailOpen = false;
+          dom.staffWorkspace.classList.remove('is-mobile-detail');
+
+          var emptyBox = el('div', { className: 'empty-state' }, [
+            el('div', { className: 'empty-state-icon' }, [createSvgIcon('inbox', 24)]),
+            el('h3', { className: 'empty-state-title', text: UI_TEXTS.emptyQueueTitle }),
+            el('p', { className: 'empty-state-text', text: UI_TEXTS.emptyQueueMessage }),
+            el('button', {
+              type: 'button',
+              className: 'btn btn-primary',
+              text: UI_TEXTS.goToGuestBtn,
+              onClick: function () {
+                switchScreen('guest');
+              }
+            })
+          ]);
+
+          dom.staffQueuePane.appendChild(emptyBox);
+          dom.staffDetailPane.appendChild(
+            el('div', { className: 'empty-state' }, [
+              el('p', { className: 'empty-state-text', text: UI_TEXTS.emptyQueueMessage })
+            ])
+          );
+          return;
+        }
+
+        // Гарантируем, что выбрана существующая заявка
+        var activeTicket = getTicketById(state.selectedTicketId);
+        if (!activeTicket) {
+          activeTicket = state.tickets[0];
+          state.selectedTicketId = activeTicket.id;
+        }
+
+        dom.staffWorkspace.classList.toggle('is-mobile-detail', state.mobileStaffDetailOpen);
+
+        // Рендер списка очереди
+        var list = el('div', { className: 'queue-list' });
+        state.tickets.forEach(function (t) {
+          var isSel = t.id === activeTicket.id;
+          var summaryBits = [];
+          if (t.kind === 'question') {
+            summaryBits.push('Вопрос гостя');
+          } else {
+            if (t.guests) summaryBits.push(pluralize(t.guests, 'гость', 'гостя', 'гостей'));
+            if (t.housingType) summaryBits.push(t.housingType);
+            if (t.checkIn && t.checkOut) {
+              summaryBits.push(t.checkIn + ' — ' + t.checkOut);
+            } else {
+              summaryBits.push('даты не указаны');
+            }
+          }
+
+          var cardBtn = el(
+            'button',
+            {
+              type: 'button',
+              className: 'queue-card' + (isSel ? ' is-selected' : ''),
+              'aria-current': isSel ? 'true' : 'false',
+              onClick: function () {
+                state.selectedTicketId = t.id;
+                state.mobileStaffDetailOpen = true;
+                renderStaffView();
+              }
+            },
+            [
+              el('div', { className: 'queue-card-top' }, [
+                el('span', { className: 'queue-card-id', text: '#' + t.id }),
+                createStatusBadge(t.status)
+              ]),
+              el('div', { className: 'queue-card-excerpt', text: t.originalMessage }),
+              el('div', { className: 'queue-card-top' }, [
+                el('span', { className: 'queue-card-meta', text: summaryBits.join(' · ') }),
+                el('span', { className: 'queue-card-time', text: t.updatedAt })
+              ])
+            ]
+          );
+          list.appendChild(cardBtn);
+        });
+        dom.staffQueuePane.appendChild(list);
+
+        // Рендер открытой карточки
+        renderStaffDetail(activeTicket);
+      }
+
+      function renderStaffDetail(ticket) {
+        var wrap = el('div', { className: 'detail-card' });
+
+        // Кнопка «Назад к заявкам» на мобильном
+        wrap.appendChild(
+          el('div', { className: 'mobile-back-row' }, [
+            el(
+              'button',
+              {
+                type: 'button',
+                className: 'btn btn-secondary mobile-back-btn',
+                onClick: function () {
+                  state.mobileStaffDetailOpen = false;
+                  renderStaffView();
+                }
+              },
+              [createSvgIcon('arrowLeft', 16), el('span', { text: UI_TEXTS.backToQueueBtn })]
+            )
+          ])
+        );
+
+        // Заголовок карточки + статус + действия
+        var isInProgress = ticket.status === 'in_progress';
+        var actionBtn = isInProgress
+          ? el('button', {
+              type: 'button',
+              className: 'btn btn-secondary',
+              text: 'Вернуть в очередь',
+              onClick: function () {
+                var restore = ticket.previousStatus || (ticket.kind === 'question' ? 'needs_staff_answer' : (ticket.guestConfirmed ? 'ready' : (ticket.checkIn && ticket.checkOut ? 'awaiting_guest_confirm' : 'needs_dates')));
+                ticket.status = restore;
+                ticket.previousStatus = null;
+                ticket.updatedAt = formatTime(new Date());
+                renderStaffView();
+              }
+            })
+          : el('button', {
+              type: 'button',
+              className: 'btn btn-primary',
+              text: 'Взять в работу',
+              disabled: ticket.kind === 'booking' && !ticket.guestConfirmed,
+              onClick: function () {
+                ticket.previousStatus = ticket.status;
+                ticket.status = 'in_progress';
+                ticket.updatedAt = formatTime(new Date());
+                renderStaffView();
+              }
+            });
+
+        var header = el('div', { className: 'detail-header' }, [
+          el('div', { className: 'detail-header-row' }, [
+            el('div', null, [
+              el('h3', { className: 'detail-id', text: 'Заявка #' + ticket.id }),
+              el('div', {
+                className: 'detail-kind',
+                text:
+                  (ticket.kind === 'question' ? 'Вопрос гостя' : 'Запрос на проживание') +
+                  ' · обновлено в ' +
+                  ticket.updatedAt
+              })
+            ]),
+            createStatusBadge(ticket.status)
+          ]),
+          el('div', { className: 'detail-actions' }, [actionBtn])
+        ]);
+        wrap.appendChild(header);
+
+        // Причина, если данных не хватает (янтарный) или статус ожидания / готовности
+        var effectiveStatus = isInProgress && ticket.previousStatus ? ticket.previousStatus : ticket.status;
+        if (ticket.missingReason && (effectiveStatus === 'needs_dates' || effectiveStatus === 'needs_staff_answer')) {
+          wrap.appendChild(
+            el('div', { className: 'callout callout-amber' }, [
+              el('span', { className: 'callout-icon' }, [createSvgIcon('alert', 17)]),
+              el('div', null, [
+                el('strong', { text: 'Чего не хватает: ' }),
+                el('span', { text: ticket.missingReason })
+              ])
+            ])
+          );
+        } else if (effectiveStatus === 'awaiting_guest_confirm') {
+          wrap.appendChild(
+            el('div', { className: 'callout callout-waiting' }, [
+              el('span', { className: 'callout-icon' }, [createSvgIcon('clock', 17)]),
+              el('span', {
+                text: 'Все данные собраны. Ждём, пока гость проверит сводку и нажмёт «Передать сотруднику».'
+              })
+            ])
+          );
+        } else if (effectiveStatus === 'ready') {
+          wrap.appendChild(
+            el('div', { className: 'callout callout-green' }, [
+              el('span', { className: 'callout-icon' }, [createSvgIcon('check', 17)]),
+              el('span', {
+                text: 'Гость подтвердил передачу. Можно проверить наличие, цену и подготовить ответ.'
+              })
+            ])
+          );
+        }
+
+        // Структурированные поля заявки
+        var fieldsSection = el('div', { className: 'detail-section' });
+        fieldsSection.appendChild(el('h4', { className: 'section-heading', text: 'Параметры запроса' }));
+
+        var fieldDefs = [
+          {label:'Объект',value:ticket.preferredHome || 'Подобрать жильё',missing:false},
+          {
+            label: 'Количество гостей',
+            value: ticket.guests ? pluralize(ticket.guests, 'гость', 'гостя', 'гостей') : 'Не указано',
+            missing: ticket.kind === 'booking' && !ticket.guests
+          },
+          {
+            label: 'Тип жилья',
+            value: ticket.housingType || 'Не указано',
+            missing: ticket.kind === 'booking' && !ticket.housingType
+          },
+          {
+            label: 'Срок',
+            value: ticket.duration || 'Не указано',
+            missing: false
+          },
+          {
+            label: 'Заезд',
+            value: ticket.checkIn || 'Не указано',
+            missing: ticket.kind === 'booking' && !ticket.checkIn
+          },
+          {
+            label: 'Выезд',
+            value: ticket.checkOut || 'Не указано',
+            missing: ticket.kind === 'booking' && !ticket.checkOut
+          },
+          {
+            label: 'Статус',
+            value: (STATUS_META[ticket.status] || STATUS_META.needs_dates).label,
+            missing: false
+          }
+        ];
+
+        var grid = el('div', { className: 'fields-grid' });
+        fieldDefs.forEach(function (f) {
+          grid.appendChild(
+            el('div', { className: 'field-box' + (f.missing ? ' is-missing' : '') }, [
+              el('div', { className: 'field-box-label', text: f.label }),
+              el('div', { className: 'field-box-value', text: f.value })
+            ])
+          );
+        });
+        fieldsSection.appendChild(grid);
+        wrap.appendChild(fieldsSection);
+
+        // Исходное сообщение и переписка
+        var msgSection = el('div', { className: 'detail-section' });
+        msgSection.appendChild(el('h4', { className: 'section-heading', text: 'Исходное сообщение' }));
+        msgSection.appendChild(el('div', { className: 'original-msg-box', text: ticket.originalMessage }));
+
+        if (ticket.transcript.length > 0) {
+          msgSection.appendChild(el('h4', { className: 'section-heading', text: 'Переписка по заявке', style: 'margin-top:8px;' }));
+          var tList = el('div', { className: 'transcript-list' });
+          ticket.transcript.forEach(function (entry) {
+            tList.appendChild(
+              el('div', { className: 'transcript-item' }, [
+                el('span', { className: 'transcript-author', text: entry.author + ' (' + entry.time + '):' }),
+                el('span', { text: entry.text })
+              ])
+            );
+          });
+          msgSection.appendChild(tList);
+        }
+        wrap.appendChild(msgSection);
+
+        // Редактируемый черновик ответа
+        var draftSection = el('div', { className: 'detail-section' });
+        var draftPanel = el('div', { className: 'draft-panel' });
+
+        var draftBadge = el(
+          'span',
+          {
+            className: 'status-badge ' + (ticket.draftVerified ? 'status-green' : 'status-waiting')
+          },
+          [
+            el('span', { className: 'status-dot', 'aria-hidden': 'true' }),
+            el('span', { text: ticket.draftVerified ? 'Черновик проверен' : 'Черновик не проверен' })
+          ]
+        );
+
+        var draftErrorEl = el('div', { className: 'field-error-msg', role: 'alert' });
+        var draftNoteEl = el('div', {
+          className: 'draft-note' + (ticket.draftVerified ? ' is-verified' : ''),
+          text: ticket.draftVerified
+            ? UI_TEXTS.draftVerifiedBanner
+            : 'Отредактируйте текст при необходимости и подтвердите черновик.'
+        });
+
+        var confirmDraftBtn = el('button', {
+          type: 'button',
+          className: 'btn btn-primary',
+          text: 'Подтвердить черновик',
+          disabled: ticket.draftVerified
+        });
+
+        var draftTextarea = el('textarea', {
+          id: 'staff-draft-textarea',
+          className: 'field-textarea',
+          'aria-label': 'Черновик ответа гостю'
+        });
+        draftTextarea.value = ticket.draft;
+
+        draftTextarea.addEventListener('input', function () {
+          ticket.draft = draftTextarea.value;
+          ticket.draftEditedManually = true;
+          if (ticket.draftVerified) {
+            ticket.draftVerified = false;
+            draftBadge.className = 'status-badge status-waiting';
+            draftBadge.lastChild.textContent = 'Черновик не проверен';
+            draftNoteEl.className = 'draft-note';
+            draftNoteEl.textContent = 'Текст изменён. Подтвердите черновик повторно.';
+            confirmDraftBtn.disabled = false;
+          }
+          if (draftTextarea.value.trim()) {
+            draftTextarea.classList.remove('is-error');
+            draftErrorEl.classList.remove('is-visible');
+            draftErrorEl.textContent = '';
+          }
+        });
+
+        confirmDraftBtn.addEventListener('click', function () {
+          if (!draftTextarea.value.trim()) {
+            draftTextarea.classList.add('is-error');
+            draftErrorEl.textContent = UI_TEXTS.emptyDraftError;
+            draftErrorEl.classList.add('is-visible');
+            draftTextarea.focus();
+            return;
+          }
+          ticket.draft = draftTextarea.value.trim();
+          ticket.draftVerified = true;
+          ticket.updatedAt = formatTime(new Date());
+          renderStaffView();
+        });
+
+        draftPanel.appendChild(
+          el('div', { className: 'draft-header' }, [
+            el('label', {
+              for: 'staff-draft-textarea',
+              className: 'section-heading',
+              text: 'Черновик ответа гостю'
+            }),
+            draftBadge
+          ])
+        );
+        draftPanel.appendChild(draftTextarea);
+        draftPanel.appendChild(draftErrorEl);
+        draftPanel.appendChild(
+          el('div', { className: 'draft-footer' }, [confirmDraftBtn, draftNoteEl])
+        );
+
+        draftSection.appendChild(draftPanel);
+        wrap.appendChild(draftSection);
+
+        dom.staffDetailPane.appendChild(wrap);
+      }
+
+      function renderAll(scrollChat) {
+        renderHeader();
+        renderGuestChat(Boolean(scrollChat));
+        renderStaffView();
+      }
+
+      /* =======================================================================
+         6. CONTROLLERS & EVENTS
+         ======================================================================= */
+      function clearChatError() {
+        dom.chatInput.classList.remove('is-error');
+        dom.chatInput.removeAttribute('aria-invalid');
+        dom.chatError.textContent = '';
+        dom.chatError.classList.remove('is-visible');
+      }
+
+      function showChatError(msg) {
+        dom.chatInput.classList.add('is-error');
+        dom.chatInput.setAttribute('aria-invalid', 'true');
+        dom.chatError.textContent = msg;
+        dom.chatError.classList.add('is-visible');
+      }
+
+      function switchScreen(screenName) {
+        state.activeScreen = screenName;
+        renderHeader();
+        if (screenName === 'staff') {
+          renderStaffView();
+        } else {
+          renderGuestChat(true);
+        }
+      }
+
+      dom.tabGuest.addEventListener('click', function () {
+        switchScreen('guest');
+      });
+
+      dom.tabStaff.addEventListener('click', function () {
+        switchScreen('staff');
+      });
+
+      dom.chatInput.addEventListener('input', function () {
+        if (dom.chatInput.value.trim()) {
+          clearChatError();
+        }
+      });
+
+      dom.chatForm.addEventListener('submit', function (event) {
+        event.preventDefault();
+        var value = dom.chatInput.value.trim().slice(0, 1000);
+        if (!value) {
+          showChatError(UI_TEXTS.emptyInputError);
+          dom.chatInput.focus();
+          return;
+        }
+        clearChatError();
+        dom.chatInput.value = '';
+        MessageProcessor.handleGuestMessage(value);
+        renderAll(true);
+      });
+
+      // Модальное окно подтверждения сброса демо
+      function openResetModal() {
+        dom.resetModal.classList.add('is-open');
+        dom.resetCancelBtn.focus();
+      }
+
+      function closeResetModal() {
+        dom.resetModal.classList.remove('is-open');
+        dom.resetDemoBtn.focus();
+      }
+
+      dom.resetDemoBtn.addEventListener('click', openResetModal);
+      dom.resetCancelBtn.addEventListener('click', closeResetModal);
+
+      dom.resetModal.addEventListener('click', function (event) {
+        if (event.target === dom.resetModal) closeResetModal();
+      });
+
+      document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && dom.resetModal.classList.contains('is-open')) {
+          closeResetModal();
+        }
+      });
+
+      dom.resetConfirmBtn.addEventListener('click', function () {
+        var currentScreen = state.activeScreen;
+        state = createInitialState();
+        state.activeScreen = currentScreen;
+        dom.chatInput.value = '';
+        dom.rentalChoice.value = '';
+        clearChatError();
+        closeResetModal();
+        renderAll(true);
+      });
+
+      // Поддержка видимого поля ввода при открытии экранной клавиатуры на телефоне
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', function () {
+          if (state.activeScreen === 'guest') {
+            dom.chatLog.scrollTop = dom.chatLog.scrollHeight;
+          }
+        });
+      }
+
+      // Инициализация
+      renderQuickScenarios();
+      renderAll(true);
+    })();
+  </script>
+</body>
+</html>
