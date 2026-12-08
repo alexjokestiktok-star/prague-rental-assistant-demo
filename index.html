@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="robots" content="noindex,nofollow">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Помощник по аренде · демо (Концепт)</title>
+  <title>Помощник по аренде · концепт для Apart World</title>
   <style>
     /* =========================================================================
        1. DESIGN TOKENS (CSS VARIABLES)
@@ -1572,6 +1572,233 @@
       .composer-tools { display:none; }
       .chat-composer { padding-bottom:max(6px,env(safe-area-inset-bottom)); }
     }
+    /* =========================================================================
+       ENHANCED PREMIUM DESIGN POLISH
+       Более глубокие тени, плавные анимации, премиальные акценты
+       ========================================================================= */
+    :root {
+      --shadow-sm: 0 2px 6px rgba(32, 46, 39, 0.06);
+      --shadow-md: 0 8px 28px rgba(32, 46, 39, 0.09);
+      --shadow-lg: 0 16px 48px rgba(32, 46, 39, 0.12);
+      --gold: #C9A46C;
+      --gold-soft: #F5E6C8;
+    }
+
+    body {
+      background-image: radial-gradient(ellipse at 20% 0%, rgba(201, 164, 108, 0.04) 0%, transparent 50%),
+                        radial-gradient(ellipse at 80% 100%, rgba(38, 58, 49, 0.03) 0%, transparent 50%);
+    }
+
+    .app-header {
+      background: linear-gradient(180deg, #FFFEFB 0%, #F9F6EE 100%);
+      box-shadow: 0 1px 0 rgba(201, 164, 108, 0.15);
+    }
+
+    .brand-mark {
+      box-shadow: 0 2px 8px rgba(119, 85, 34, 0.15);
+      transition: transform 0.2s ease;
+    }
+
+    .brand-mark:hover {
+      transform: scale(1.05);
+    }
+
+    .mode-tab {
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .mode-tab.is-active {
+      box-shadow: 0 2px 8px rgba(38, 58, 49, 0.18);
+    }
+
+    .btn {
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #2E463A 0%, #263A31 100%);
+      box-shadow: 0 2px 8px rgba(38, 58, 49, 0.2);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(180deg, #354E42 0%, #2E463A 100%);
+      box-shadow: 0 4px 14px rgba(38, 58, 49, 0.25);
+    }
+
+    .queue-card {
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      border-left-width: 3px;
+    }
+
+    .queue-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--border-strong);
+    }
+
+    .queue-card.is-selected {
+      box-shadow: 0 4px 16px rgba(38, 58, 49, 0.1);
+    }
+
+    .msg-bubble {
+      transition: transform 0.15s ease;
+    }
+
+    .msg-row.is-assistant .msg-bubble {
+      box-shadow: var(--shadow-sm);
+    }
+
+    .summary-card, .handoff-card, .detail-card {
+      transition: box-shadow 0.2s ease;
+    }
+
+    .summary-card:hover, .detail-card:hover {
+      box-shadow: var(--shadow-md);
+    }
+
+    .guest-hero {
+      background: linear-gradient(135deg, #202C25 0%, #2A3A32 100%);
+      position: relative;
+    }
+
+    .guest-hero::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 90% 20%, rgba(201, 164, 108, 0.08) 0%, transparent 40%);
+      pointer-events: none;
+    }
+
+    .chat-eyebrow span {
+      animation: none;
+    }
+
+    @keyframes pulse-gold {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.6; transform: scale(0.85); }
+    }
+
+    .scenario-chip {
+      transition: all 0.2s ease;
+    }
+
+    .scenario-chip:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 2px 8px rgba(38, 58, 49, 0.1);
+    }
+
+    .field-input, .field-textarea {
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+
+    .field-input:focus, .field-textarea:focus {
+      box-shadow: 0 0 0 3px rgba(38, 58, 49, 0.08);
+    }
+
+    .status-badge {
+      transition: transform 0.15s ease;
+    }
+
+    .empty-state {
+      border-style: solid;
+      border-color: var(--border-subtle);
+      background: linear-gradient(180deg, #FFFCF6 0%, #F8F4EC 100%);
+    }
+
+    .modal-dialog {
+      box-shadow: var(--shadow-lg);
+      animation: modal-in 0.25s ease-out;
+    }
+
+    @keyframes modal-in {
+      from { opacity: 0; transform: scale(0.96) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .rental-display {
+      background: linear-gradient(135deg, var(--rental-ink) 0%, #3A4A40 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .rental-display span {
+      background: linear-gradient(135deg, #966B34 0%, #C9A46C 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* Subtle entrance for messages */
+    .msg-row {
+      animation: msg-in 0.3s ease-out;
+    }
+
+    @keyframes msg-in {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+
+    /* Keep the composer light; put breathing room in messages, not chrome. */
+    .conversation-flow { background:var(--bg-page); }
+    .chat-composer {
+      background: #fbf6eb;
+      color: var(--text-primary);
+      border-color: var(--border-subtle);
+    }
+    .chat-composer .scenario-chip {
+      background:#f0ebdd; color:#263a31; border-color:#cfc4af;
+      min-height:44px;
+    }
+    .chat-composer .scenario-chip:hover { background:#e4eadf; color:var(--text-primary); border-color:#aebbab; }
+    .chat-composer .field-input { min-height:48px; background:#fffdf7; color:var(--text-primary); border-color:#b9ad98; }
+    .chat-composer .field-input::placeholder { color:#576257; }
+    .chat-composer .field-error-msg { color:var(--color-error-text); }
+    .chat-composer :focus-visible { outline-color:var(--color-primary); }
+    .composer-tools .faq-topics summary { color:#263a31; min-height:44px; }
+    .composer-tools .faq-topics summary::before { color:#775522; }
+    .composer-tools .faq-topic-list { max-height:min(290px,38dvh); }
+    .queue-card { padding:15px; }
+    .queue-card .status-badge { line-height:1.28; }
+    .rental-display { color:var(--rental-ink); background:none; -webkit-text-fill-color:currentColor; }
+    .rental-display span { color:#966b34; background:none; -webkit-text-fill-color:currentColor; }
+    @media (max-width:767px) {
+      .guest-hero { padding:9px 12px; }
+      .guest-subtitle { font-size:12px; line-height:1.4; }
+      .conversation-flow .chat-log { padding-inline:12px; gap:15px; }
+      .msg-bubble { padding:11px 12px; line-height:1.58; }
+      .chat-composer { padding-inline:12px; }
+      .composer-tools { margin-bottom:8px; }
+      .composer-tools .quick-scenarios { gap:6px; padding-block:0; }
+      .composer-tools .scenario-chip { padding-inline:7px; }
+      .composer-tools .faq-topics summary { font-size:11.5px; padding-inline:6px 0; }
+      .composer-tools .faq-topics summary::before { display:none; }
+      .queue-list { gap:13px; }
+      .queue-card .status-badge { padding:5px 8px; }
+    }
+    @media (min-width:768px) {
+      .queue-list { gap:14px; }
+      .queue-card { padding:17px; }
+      .chat-composer { padding-inline:18px; }
+    }
   </style>
 </head>
 <body>
@@ -1613,13 +1840,13 @@
         <div class="rental-layout">
           <aside class="rental-intro" aria-label="О демонстрации">
             <div class="rental-kicker">ПРАГА · ДОЛГОСРОЧНАЯ АРЕНДА</div>
-            <p class="rental-display">Найдите свой<br>дом в Праге<span>.</span></p>
-            <p class="rental-description">Опишите, где и на какой срок хотите остановиться. Помощник соберёт детали в один запрос для команды.</p>
+            <p class="rental-display">Запрос на аренду<br>без лишней переписки<span>.</span></p>
+            <p class="rental-description">Гость пишет своими словами. Помощник уточняет детали, а сотрудник получает заявку с датами, числом гостей и типом жилья.</p>
             <div class="rental-rule"></div>
             <ol class="rental-steps">
-              <li><span>01</span> Расскажите, что ищете</li>
-              <li><span>02</span> Проверьте детали запроса</li>
-              <li><span>03</span> Передайте его сотруднику</li>
+              <li><span>01</span> Гость описывает потребность</li>
+              <li><span>02</span> Проверяет сводку</li>
+              <li><span>03</span> Сотрудник работает с готовой заявкой</li>
             </ol>
             <div class="rental-disclaimer">Неофициальный прототип. Ничего не бронирует и не отправляет в реальные каналы.</div>
           </aside>
@@ -1629,7 +1856,7 @@
             <div class="guest-hero-text">
               <div class="chat-eyebrow">ПОМОЩНИК ПО ПРОЖИВАНИЮ</div>
               <h1 class="guest-title" id="guest-page-title">Чем помочь с арендой?</h1>
-              <p class="guest-subtitle" id="guest-page-subtitle">Опишите запрос своими словами. Это не бронирование.</p>
+              <p class="guest-subtitle" id="guest-page-subtitle">Соберите запрос на длительную аренду. Это не бронирование.</p>
             </div>
             <span class="consultant-mark" aria-hidden="true">
               <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13v-1a8 8 0 1 1 16 0v1M6.5 12H5a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h2v-6Zm11 0H19a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-2v-6Zm1 6c-.5 2-2 3-5.5 3"/></svg>
@@ -1679,7 +1906,7 @@
           <div class="staff-topbar">
             <div class="staff-topbar-left">
               <h2 class="staff-title">Очередь заявок</h2>
-              <p class="staff-subtitle" id="staff-subtitle">Тестовые обращения · обработка без отправки гостю</p>
+              <p class="staff-subtitle" id="staff-subtitle">Тестовые заявки · без отправки гостю</p>
             </div>
             <button type="button" id="reset-demo-btn" class="btn btn-danger-outline">
               <span>Сбросить демо</span>
@@ -1720,17 +1947,17 @@
          ======================================================================= */
       var UI_TEXTS = {
         pageTitle: 'Чем помочь с арендой?',
-        pageSubtitle: 'Опишите запрос своими словами. Это не бронирование.',
+        pageSubtitle: 'Соберите запрос на длительную аренду. Это не бронирование.',
         welcomeMessage:
-          'Здравствуйте! Напишите, какое жильё ищете и сколько вас. Если вы ещё не выбрали квартиру, можно начать с дат и числа гостей.',
+          'Здравствуйте! Я помогу собрать запрос на длительную аренду в Праге. Напишите, сколько вас, какой формат жилья нужен и примерные даты — или выберите готовый сценарий ниже.',
         askDatesPrompt: 'Подскажите, пожалуйста, даты заезда и выезда.',
         quickTestDateLabel: '10 января 2027 — 10 февраля 2027',
-        summaryPrompt: 'Проверьте, пожалуйста, детали запроса перед передачей сотруднику:',
+        summaryPrompt: 'Проверьте детали запроса. После передачи сотрудник проверит наличие и цену:',
         confirmTransferBtn: 'Передать сотруднику',
         changeDatesBtn: 'Изменить даты',
         changeDatesPrompt: 'Хорошо, напишите новые даты заезда и выезда.',
         transferredNotice:
-          'Запрос передан в демо. Это не бронь. Цену и наличие подтверждает сотрудник.',
+          'Запрос в очереди демо. В реальной работе наличие и цену подтверждает сотрудник.',
         emptyInputError: 'Введите сообщение перед отправкой.',
         emptyDraftError: 'Текст черновика не может быть пустым.',
         unknownAnswerIntro:
@@ -1739,20 +1966,25 @@
           'В демонстрационной базе знаний нет подтверждённого ответа о проживании с питомцами. Условия зависят от конкретных апартаментов — передать вопрос сотруднику?',
         handoffConfirmBtn: 'Передать вопрос сотруднику',
         handoffDoneMessage:
-          'Вопрос передан сотруднику в демо. Сотрудник уточнит условия и подготовит ответ.',
-        emptyQueueTitle: 'Очередь пока пуста',
-        emptyQueueMessage: 'Откройте экран гостя и отправьте тестовый запрос',
+          'Вопрос в очереди демо. Реальному сотруднику ничего не отправлено.',
+        emptyQueueTitle: 'Очередь пуста',
+        emptyQueueMessage: 'Новые запросы появятся здесь после отправки с экрана гостя',
         goToGuestBtn: 'Перейти на экран гостя',
         backToQueueBtn: 'К заявкам',
         draftVerifiedBanner:
-          'Черновик зафиксирован как проверенный в демо. В реальный канал ничего не отправляется.'
+          'Черновик зафиксирован как проверенный. В реальный канал ничего не отправляется.'
       };
 
       var QUICK_SCENARIOS = [
         {
           id: 'month-apt',
-          label: 'Квартира на месяц',
-          text: 'Нас трое, нужна квартира на месяц'
+          label: 'Подобрать жильё',
+          text: 'Как арендовать квартиру?'
+        },
+        {
+          id: 'studio-2w',
+          label: 'Студия на 2 недели',
+          text: 'Нужна студия на две недели для двоих'
         },
         {
           id: 'checkin-faq',
@@ -1761,8 +1993,13 @@
         },
         {
           id: 'pets-question',
-          label: 'Можно с питомцем?',
+          label: 'С питомцем?',
           text: 'Можно с питомцем?'
+        },
+        {
+          id: 'budget',
+          label: 'С бюджетом',
+          text: 'Ищем квартиру на месяц, бюджет до 2500 €'
         }
       ];
 
@@ -1865,21 +2102,102 @@
       }
 
       function createInitialState() {
+        var now = new Date();
+        var t1 = formatTime(new Date(now.getTime() - 18 * 60000));
+        var t2 = formatTime(new Date(now.getTime() - 7 * 60000));
+        var t3 = formatTime(new Date(now.getTime() - 2 * 60000));
+
         return {
-          activeScreen: 'guest', // 'guest' | 'staff'
+          activeScreen: 'guest',
           mobileStaffDetailOpen: false,
-          selectedTicketId: null,
+          selectedTicketId: 'AW-01',
           activeBookingTicketId: null,
           awaitingDatesForTicketId: null,
-          ticketCounter: 0,
+          ticketCounter: 3,
           messageCounter: 0,
-          tickets: [],
+          tickets: [
+            {
+              id: 'AW-01',
+              kind: 'booking',
+              createdAt: t1,
+              updatedAt: t1,
+              originalMessage: 'Нас трое, нужна квартира на месяц в Карлине или Виноградах',
+              guests: 3,
+              housingType: 'Квартира',
+              preferredHome: 'Квартира · Винограды',
+              duration: '1 месяц',
+              checkIn: '15 января 2027',
+              checkOut: '15 февраля 2027',
+              status: 'ready',
+              previousStatus: null,
+              missingReason: '',
+              guestConfirmed: true,
+              transcript: [
+                { author: 'Гость', text: 'Нас трое, нужна квартира на месяц в Карлине или Виноградах', time: t1 },
+                { author: 'Помощник', text: 'Зафиксировал: квартира, 3 гостя, срок 1 месяц. Подскажите даты заезда и выезда.', time: t1 },
+                { author: 'Гость', text: '15 января — 15 февраля 2027', time: t1 },
+                { author: 'Гость', text: 'Подтвердил(а) передачу запроса сотруднику.', time: t1 }
+              ],
+              draft: 'Здравствуйте! Спасибо за запрос на квартиру для 3 гостей на месяц (15 января — 15 февраля 2027). Проверяю актуальные варианты в Виноградах и Карлине и скоро пришлю предложение с ценой.',
+              draftEditedManually: false,
+              draftVerified: false
+            },
+            {
+              id: 'AW-02',
+              kind: 'question',
+              category: 'Питомцы',
+              createdAt: t2,
+              updatedAt: t2,
+              originalMessage: 'Можно с собакой среднего размера?',
+              guests: null,
+              housingType: null,
+              preferredHome: null,
+              duration: null,
+              checkIn: null,
+              checkOut: null,
+              status: 'needs_staff_answer',
+              previousStatus: null,
+              missingReason: 'Нужно уточнить, в какие апартаменты можно с собакой и есть ли доплата.',
+              guestConfirmed: true,
+              transcript: [
+                { author: 'Гость', text: 'Можно с собакой среднего размера?', time: t2 },
+                { author: 'Гость', text: 'Подтвердил(а) передачу вопроса сотруднику.', time: t2 }
+              ],
+              draft: 'Здравствуйте! Спасибо за вопрос о проживании с собакой. Уточню по конкретным апартаментам, в какие можно с питомцем и есть ли дополнительные условия. Вернусь с точным ответом.',
+              draftEditedManually: false,
+              draftVerified: false
+            },
+            {
+              id: 'AW-03',
+              kind: 'booking',
+              createdAt: t3,
+              updatedAt: t3,
+              originalMessage: 'Ищем студию на 3 недели',
+              guests: 2,
+              housingType: 'Студия',
+              preferredHome: null,
+              duration: '3 недели',
+              checkIn: null,
+              checkOut: null,
+              status: 'needs_dates',
+              previousStatus: null,
+              missingReason: 'Не указаны даты заезда и выезда.',
+              guestConfirmed: false,
+              transcript: [
+                { author: 'Гость', text: 'Ищем студию на 3 недели', time: t3 },
+                { author: 'Помощник', text: 'Зафиксировал: студия, 2 гостя, срок 3 недели. Подскажите, пожалуйста, даты заезда и выезда.', time: t3 }
+              ],
+              draft: 'Здравствуйте! Получили ваш запрос на студию для 2 гостей на 3 недели. Подскажите, пожалуйста, точные даты заезда и выезда, чтобы я смог(ла) проверить наличие и стоимость.',
+              draftEditedManually: false,
+              draftVerified: false
+            }
+          ],
           messages: [
             {
               id: 'msg-welcome',
               sender: 'assistant',
-              text: UI_TEXTS.welcomeMessage,
-              time: formatTime(new Date()),
+              text: 'Здравствуйте! Я помогу собрать запрос на длительную аренду в Праге. Напишите, сколько вас, какой формат жилья нужен и примерные даты — или выберите готовый сценарий ниже.',
+              time: formatTime(now),
               kind: 'normal'
             }
           ]
@@ -2662,8 +2980,19 @@
             dom.faqList.parentNode.querySelector('summary').focus();
           }}));
         });
+        QUICK_SCENARIOS.filter(function (item) {
+          return item.id !== 'month-apt' && item.id !== 'checkin-faq';
+        }).forEach(function (item) {
+          dom.faqList.appendChild(el('button', { type:'button', text:item.label, onClick:function () {
+            dom.faqList.parentNode.open = false;
+            submitGuestMessage(item.text);
+            dom.faqList.parentNode.querySelector('summary').focus();
+          }}));
+        });
         clearNode(dom.quickScenarios);
-        QUICK_SCENARIOS.forEach(function (item) {
+        QUICK_SCENARIOS.filter(function (item) {
+          return item.id === 'month-apt' || item.id === 'checkin-faq';
+        }).forEach(function (item) {
           var btn = el('button', {
             type: 'button',
             className: 'scenario-chip',
