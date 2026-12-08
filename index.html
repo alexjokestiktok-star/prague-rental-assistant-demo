@@ -1799,6 +1799,36 @@
       .queue-card { padding:17px; }
       .chat-composer { padding-inline:18px; }
     }
+
+    /* Apart World Living reference: ivory canvas, near-black pine and restrained brass. */
+    :root {
+      --bg-page:#f6f3eb; --bg-surface:#fffdf8; --bg-subtle:#f0ede4;
+      --border-subtle:#ddd9ce; --border-strong:#bab6a9;
+      --text-primary:#242e29; --text-secondary:#46524b; --text-muted:#535e56;
+      --color-primary:#232d29; --color-primary-hover:#35443b; --color-primary-active:#18231e;
+      --rental-dark:#232d29; --rental-ink:#232d29; --rental-gold:#ad8c56;
+      --focus-ring:2px solid #536a58;
+    }
+    body,.app-header { background:var(--bg-page); }
+    .app-header { box-shadow:none; border-color:var(--border-subtle); }
+    .brand-mark { box-shadow:none; }
+    .guest-hero { background:var(--rental-dark); }
+    .guest-hero::after { display:none; }
+    .rental-context { background:var(--bg-subtle); }
+    .rental-display { font-size:clamp(44px,4.4vw,65px); text-wrap:balance; }
+    .chat-log { background:var(--bg-page); }
+    .mode-tab,.btn,.queue-card { transition-property:background-color,border-color,color,box-shadow; }
+    .btn:hover:not(:disabled),.queue-card:hover { transform:none; }
+    .btn-primary,.composer-send.btn-primary { background:var(--color-primary); color:#fffdf8; border-color:var(--color-primary); box-shadow:none; }
+    .btn-primary:hover:not(:disabled),.composer-send.btn-primary:hover:not(:disabled) { background:var(--color-primary-hover); color:#fffdf8; border-color:var(--color-primary-hover); box-shadow:none; }
+    .chat-composer { background:#fcfaf4; }
+    .consultant-mark { color:#e4cfaa; }
+    .queue-card { box-shadow:0 2px 6px rgba(32,46,39,.045); }
+    @media (max-width:767px) {
+      .guest-hero { padding:11px 12px; }
+      .guest-subtitle { max-width:32ch; }
+      .chat-composer { padding-top:8px; }
+    }
   </style>
 </head>
 <body>
@@ -1840,7 +1870,7 @@
         <div class="rental-layout">
           <aside class="rental-intro" aria-label="О демонстрации">
             <div class="rental-kicker">ПРАГА · ДОЛГОСРОЧНАЯ АРЕНДА</div>
-            <p class="rental-display">Запрос на аренду<br>без лишней переписки<span>.</span></p>
+            <p class="rental-display">Аренда без<br>лишней переписки<span>.</span></p>
             <p class="rental-description">Гость пишет своими словами. Помощник уточняет детали, а сотрудник получает заявку с датами, числом гостей и типом жилья.</p>
             <div class="rental-rule"></div>
             <ol class="rental-steps">
@@ -1856,7 +1886,7 @@
             <div class="guest-hero-text">
               <div class="chat-eyebrow">ПОМОЩНИК ПО ПРОЖИВАНИЮ</div>
               <h1 class="guest-title" id="guest-page-title">Чем помочь с арендой?</h1>
-              <p class="guest-subtitle" id="guest-page-subtitle">Соберите запрос на длительную аренду. Это не бронирование.</p>
+              <p class="guest-subtitle" id="guest-page-subtitle">Подбор жилья и вопросы о заселении. Без бронирования.</p>
             </div>
             <span class="consultant-mark" aria-hidden="true">
               <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13v-1a8 8 0 1 1 16 0v1M6.5 12H5a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h2v-6Zm11 0H19a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-2v-6Zm1 6c-.5 2-2 3-5.5 3"/></svg>
@@ -1947,9 +1977,9 @@
          ======================================================================= */
       var UI_TEXTS = {
         pageTitle: 'Чем помочь с арендой?',
-        pageSubtitle: 'Соберите запрос на длительную аренду. Это не бронирование.',
+        pageSubtitle: 'Подбор жилья и вопросы о заселении. Без бронирования.',
         welcomeMessage:
-          'Здравствуйте! Я помогу собрать запрос на длительную аренду в Праге. Напишите, сколько вас, какой формат жилья нужен и примерные даты — или выберите готовый сценарий ниже.',
+          'Здравствуйте! Подберём жильё в Праге или разберёмся с заселением. Напишите, что вам нужно, или выберите сценарий ниже. Используйте только вымышленные данные.',
         askDatesPrompt: 'Подскажите, пожалуйста, даты заезда и выезда.',
         quickTestDateLabel: '10 января 2027 — 10 февраля 2027',
         summaryPrompt: 'Проверьте детали запроса. После передачи сотрудник проверит наличие и цену:',
@@ -1974,6 +2004,15 @@
         draftVerifiedBanner:
           'Черновик зафиксирован как проверенный. В реальный канал ничего не отправляется.'
       };
+
+      // This is an exhibit threshold, not a live property restriction.
+      var DEMO_MIN_STAY_NIGHTS = 14;
+      var SHORT_STAY_NOTE = 'В этом демо подбор рассчитан на срок от 14 ночей. Для более короткого заезда можно передать вопрос сотруднику.';
+      function staffQueueTickets() {
+        return state.tickets.filter(function (ticket) {
+          return !ticket.privateBookingDraft || ticket.guestConfirmed;
+        });
+      }
 
       var QUICK_SCENARIOS = [
         {
@@ -2196,7 +2235,7 @@
             {
               id: 'msg-welcome',
               sender: 'assistant',
-              text: 'Здравствуйте! Я помогу собрать запрос на длительную аренду в Праге. Напишите, сколько вас, какой формат жилья нужен и примерные даты — или выберите готовый сценарий ниже.',
+              text: 'Здравствуйте! Подберём жильё в Праге или разберёмся с заселением. Напишите, что вам нужно, или выберите сценарий ниже. Используйте только вымышленные данные.',
               time: formatTime(now),
               kind: 'normal'
             }
@@ -2346,9 +2385,12 @@
           };
         }
 
+        if (tokens.length > 2) {
+          return {status:'ambiguous_dates',reason:'Вижу больше двух дат. Напишите одну дату заезда и одну дату выезда.'};
+        }
         if (tokens.length === 1) {
           var single = tokens[0];
-          var singleYear = single.year || 2027;
+          var singleYear = single.year || new Date().getFullYear();
           if (!makeValidDate(singleYear, single.monthIndex, single.day)) {
             return {
               status: 'invalid_calendar',
@@ -2371,8 +2413,7 @@
         } else if (!first.year && second.year) {
           first.year = first.monthIndex > second.monthIndex ? second.year - 1 : second.year;
         } else if (!first.year && !second.year) {
-          first.year = 2027;
-          second.year = second.monthIndex < first.monthIndex ? 2028 : 2027;
+          return {status:'missing_year',reason:'Уточните год заезда и выезда, чтобы не перепутать даты.'};
         }
 
         var dIn = makeValidDate(first.year, first.monthIndex, first.day);
@@ -2403,10 +2444,9 @@
       }
 
       function displayStayDuration(ticket) {
-        if (ticket.duration) return ticket.duration;
-        if (!ticket.checkIn || !ticket.checkOut) return '';
+        if (!ticket.checkIn || !ticket.checkOut) return ticket.duration || '';
         var dates = parseDateRange(ticket.checkIn + ' — ' + ticket.checkOut);
-        return dates.status === 'ok' ? pluralize(dates.nights,'ночь','ночи','ночей') : '';
+        return dates.status === 'ok' ? pluralize(dates.nights,'ночь','ночи','ночей') : (ticket.duration || '');
       }
 
       function extractBookingFields(rawText) {
@@ -2534,6 +2574,12 @@
             text: text
           });
 
+          var typedDates = parseDateRange(text);
+          if (typedDates.status === 'ok' && typedDates.nights < DEMO_MIN_STAY_NIGHTS) {
+            appendMessage({sender:'assistant',text:SHORT_STAY_NOTE,kind:'notice-amber',
+              handoff:{originalQuestion:text,handled:false,ticketId:null}});
+            return;
+          }
           var answers = matchRentalFaq(text);
           if (answers.length) {
             var labels = answers.map(function (row) { return row[1]; }).join(', ');
@@ -2635,6 +2681,7 @@
                 createdAt: formatTime(new Date()),
                 updatedAt: formatTime(new Date()),
                 originalMessage: text,
+                privateBookingDraft: true,
                 guests: extracted.guests,
                 housingType: extracted.housingType,
                 preferredHome: preferredHome || null,
@@ -2658,7 +2705,15 @@
               if (extracted.guests) ticket.guests = extracted.guests;
               if (extracted.housingType) ticket.housingType = extracted.housingType;
               if (preferredHome) ticket.preferredHome = preferredHome;
-              if (!hasInlineDates && !/\d{4}|январ|феврал|март|апрел|май|мая|июн|июл|август|сентябр|октябр|ноябр|декабр/i.test(text) && ticket.checkIn && ticket.checkOut) hasInlineDates = true;
+              if (inlineDates.status === 'unrecognized' && ticket.checkIn && ticket.checkOut) {
+                inlineDates = parseDateRange(ticket.checkIn + ' — ' + ticket.checkOut);
+                hasInlineDates = inlineDates.status === 'ok';
+              } else if (!hasInlineDates && inlineDates.status !== 'unrecognized') {
+                ticket.checkIn = null;
+                ticket.checkOut = null;
+                ticket.status = 'needs_dates';
+                ticket.missingReason = inlineDates.reason;
+              }
               if (extracted.duration) ticket.duration = extracted.duration;
               if (hasInlineDates) {
                 ticket.checkIn = inlineDates.checkIn;
@@ -2695,7 +2750,7 @@
               if (ticket.duration) replyLead.push('срок ' + ticket.duration);
               var assistantReply =
                 (replyLead.length ? 'Зафиксировал: ' + replyLead.join(', ') + '. ' : '') +
-                UI_TEXTS.askDatesPrompt;
+                (inlineDates.status === 'unrecognized' ? UI_TEXTS.askDatesPrompt : inlineDates.reason);
 
               appendTranscript(ticket, 'Помощник', assistantReply);
               appendMessage({
@@ -2726,6 +2781,8 @@
 
           var ticket = getTicketById(msg.summaryCard.ticketId);
           if (!ticket || !ticket.checkIn || !ticket.checkOut || !ticket.guests || !ticket.housingType) return;
+          var validated = parseDateRange(ticket.checkIn + ' — ' + ticket.checkOut);
+          if (validated.status !== 'ok' || validated.nights < DEMO_MIN_STAY_NIGHTS) return;
 
           // Защита от дублей и повторных кликов
           if (ticket.guestConfirmed) {
@@ -2735,6 +2792,7 @@
           }
 
           ticket.guestConfirmed = true;
+          state.selectedTicketId = ticket.id;
           ticket.missingReason = '';
           if (ticket.status !== 'in_progress') {
             ticket.status = 'ready';
@@ -3015,7 +3073,7 @@
         dom.screenGuest.classList.toggle('is-active', isGuest);
         dom.screenStaff.classList.toggle('is-active', !isGuest);
 
-        var count = state.tickets.length;
+        var count = staffQueueTickets().length;
         dom.staffBadgeCount.textContent = String(count);
         dom.staffBadgeCount.hidden = count === 0;
       }
@@ -3052,7 +3110,7 @@
           preferred=input('preferred','Пример объекта (необязательно)',{},[['','Любой подходящий']].concat(DEMO_STAYS.map(function (item) { return [item.label,item.label]; })));
           function showExamples() {
             if (!(arrival.value && departure.value && departure.value > arrival.value && Number(count.value)>0)) { preview.textContent='Укажите даты и число гостей, чтобы увидеть тестовые примеры.'; return; }
-            if ((Date.parse(departure.value)-Date.parse(arrival.value))/86400000<14) { preview.textContent='Для этого демо длительной аренды нужно от 14 ночей. В реальности на меньший срок смотрите короткие заезды.'; Array.prototype.forEach.call(preferred.options,function(option){if(option.value)option.disabled=true;}); preferred.value=''; fields.preferred=''; return; }
+            if ((Date.parse(departure.value)-Date.parse(arrival.value))/86400000<DEMO_MIN_STAY_NIGHTS) { preview.textContent='Для этого демо длительной аренды нужно от 14 ночей. В реальности на меньший срок смотрите короткие заезды.'; Array.prototype.forEach.call(preferred.options,function(option){if(option.value)option.disabled=true;}); preferred.value=''; fields.preferred=''; return; }
             var options=kind.value==='квартира'?DEMO_STAYS.filter(function (item) { return item.max>=Number(count.value); }):[];
             preview.textContent=options.length ? 'Тестовые варианты по вместимости: '+ options.map(function (item){return item.label+' (до '+item.max+')';}).join(', ')+'. Наличие не проверено.' : 'Среди тестовых примеров нет подходящего. Консультант может подобрать жильё.';
             Array.prototype.forEach.call(preferred.options,function (option) { if(option.value) option.disabled=!options.some(function (item){return item.label===option.value;}); });
@@ -3072,7 +3130,7 @@
           if (!checkin) {
             var dateResult=parseDateRange(arrival.value+' — '+departure.value);
             if (dateResult.status!=='ok') { error.textContent=dateResult.reason; return; }
-            if ((Date.parse(departure.value)-Date.parse(arrival.value))/86400000<14) { error.textContent='Выберите даты на 14 ночей или больше: этот демо-сценарий про длительную аренду.'; return; }
+            if ((Date.parse(departure.value)-Date.parse(arrival.value))/86400000<DEMO_MIN_STAY_NIGHTS) { error.textContent='Выберите даты на 14 ночей или больше: этот демо-сценарий про длительную аренду.'; return; }
             if (!Number.isInteger(Number(count.value)) || Number(count.value)<1 || Number(count.value)>32) { error.textContent='Укажите число гостей от 1 до 32.'; return; }
             msg.formDone=true;
             var oldChoice=dom.rentalChoice.value;
@@ -3087,6 +3145,7 @@
             dom.rentalChoice.value=oldChoice;
             return;
           }
+          if (!arrival.value) { error.textContent='Укажите дату заезда.'; return; }
           if (!DEMO_BOOKINGS[booking.value]) { error.textContent='Выберите вымышленное бронирование.'; return; }
           var data=booking.value+' · '+DEMO_BOOKINGS[booking.value]+' · '+arrival.value+(eta.value?' в '+eta.value:'');
           var existing=state.tickets.find(function(t){return t.demoBookingCode===booking.value && t.kind==='question';});
@@ -3192,7 +3251,13 @@
               );
             } else {
               var missing = ticket && (!ticket.guests || !ticket.housingType || !ticket.checkIn || !ticket.checkOut);
-              if (missing) card.appendChild(el('p', {className:'summary-key', text:'Уточните число гостей и тип жилья в чате, если они не указаны. Для передачи также нужны обе даты.'}));
+              if (missing) {
+                var needed = [];
+                if (!ticket.guests) needed.push('число гостей');
+                if (!ticket.housingType) needed.push('тип жилья');
+                if (!ticket.checkIn || !ticket.checkOut) needed.push('даты заезда и выезда');
+                card.appendChild(el('p', {className:'summary-key', text:'Для передачи не хватает: ' + needed.join(', ') + '.'}));
+              }
               card.appendChild(
                 el('div', { className: 'summary-actions' }, [
                   el('button', {
@@ -3306,7 +3371,8 @@
         clearNode(dom.staffDetailPane);
 
         // Если очередь пуста
-        if (state.tickets.length === 0) {
+        var visibleTickets = staffQueueTickets();
+        if (visibleTickets.length === 0) {
           state.selectedTicketId = null;
           state.mobileStaffDetailOpen = false;
           dom.staffWorkspace.classList.remove('is-mobile-detail');
@@ -3336,9 +3402,9 @@
         }
 
         // Гарантируем, что выбрана существующая заявка
-        var activeTicket = getTicketById(state.selectedTicketId);
+        var activeTicket = visibleTickets.find(function (ticket) { return ticket.id === state.selectedTicketId; });
         if (!activeTicket) {
-          activeTicket = state.tickets[0];
+          activeTicket = visibleTickets[0];
           state.selectedTicketId = activeTicket.id;
         }
 
@@ -3347,7 +3413,7 @@
 
         // Рендер списка очереди
         var list = el('div', { className: 'queue-list' });
-        state.tickets.forEach(function (t) {
+        visibleTickets.forEach(function (t) {
           var isSel = t.id === activeTicket.id;
           var summaryBits = [];
           if (t.kind === 'question') {
