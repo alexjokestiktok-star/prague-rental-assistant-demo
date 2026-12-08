@@ -1501,6 +1501,77 @@
     .request-form-error { color:var(--color-error-text); margin:6px 0; }
     .request-form-error:empty { display:none; }
     @media (max-width:430px) { .guest-request-form .request-form-grid { grid-template-columns:minmax(0,1fr); } .guest-request-form .btn { width:100%; } .msg-row:has(.guest-request-form) { max-width:100%; width:100%; } }
+
+    /* Compact navigation, generous content. Mobile chat scroller includes its intro. */
+    .conversation-flow { min-height:0; flex:1 1 auto; display:flex; flex-direction:column; }
+    .consultant-mark { width:48px; height:48px; display:grid; place-items:center; flex:0 0 auto; border:1px solid #6b7565; border-radius:50%; color:var(--rental-gold); background:#2d3d32; }
+    .composer-tools { position:relative; display:flex; align-items:center; gap:9px; margin-bottom:8px; min-width:0; }
+    .composer-tools .quick-scenarios { min-width:0; flex:1 1 auto; overflow-x:auto; flex-wrap:nowrap; padding-block:2px; margin:0; }
+    .composer-tools .faq-topics { position:static; flex-shrink:0; margin:0; }
+    .composer-tools .faq-topics summary { font-size:12px; padding-inline:6px; white-space:nowrap; }
+    .composer-tools .faq-topic-list { bottom:calc(100% + 5px); }
+    .queue-list { gap:12px; }
+    .queue-card { padding:14px; gap:7px; }
+    .queue-card-top { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:7px; }
+    .queue-card-top .status-badge { justify-self:start; max-width:100%; min-width:0; white-space:normal; }
+    .queue-card-time { white-space:nowrap; font-variant-numeric:tabular-nums; align-self:center; justify-self:end; }
+    .detail-actions .btn-primary,.guest-request-form .btn-primary,.composer-send { min-height:48px; }
+    @media (max-width: 767px) {
+      :root { --font-size-base:14px; --font-size-sm:12px; --font-size-xs:11.5px; }
+      .app-header-inner { padding:5px 10px 6px; gap:4px; }
+      .brand-mark { width:27px; height:27px; }
+      .brand-lockup strong { font-size:13px; }
+      .mode-switcher { padding:1px; gap:3px; }
+      .mode-tab { min-height:44px; padding:4px 10px; }
+      .conversation-flow { display:block; overflow:auto; overscroll-behavior-y:contain; }
+      .conversation-flow .chat-log { min-height:0; overflow:visible; padding:12px 11px 15px; gap:14px; }
+      .guest-hero { padding:9px 11px; }
+      .guest-title,.staff-title { font-size:22px; line-height:1.13; }
+      .guest-subtitle { margin-top:3px; font-size:11.5px; }
+      .chat-eyebrow { font-size:9px; margin-bottom:3px; }
+      .consultant-mark { width:38px; height:38px; }
+      .consultant-mark svg { width:21px; height:21px; }
+      .rental-context { padding-inline:11px; padding-block:0; }
+      .rental-context label { font-size:11.5px; }
+      .rental-context select { min-height:44px; line-height:1.25; }
+      .msg-bubble { line-height:1.55; padding:10px 12px; }
+      .msg-meta { font-size:11.5px; }
+      .chat-composer { padding:7px 10px max(11px,env(safe-area-inset-bottom)); background:#fbf6eb; color:var(--text-primary); border-color:#d8ceb9; }
+      .chat-composer .scenario-chip { background:#eeeadd; border-color:#d1c8b3; color:#2b4336; font-size:11.5px; padding-inline:9px; }
+      .chat-composer .scenario-chip:hover { background:#e4eadf; color:var(--text-primary); border-color:#aebbab; }
+      .chat-composer .field-input { min-height:48px; background:#fffdf7; color:var(--text-primary); border-color:#b9ad98; }
+      .chat-composer .field-input::placeholder { color:#576257; }
+      .chat-composer .field-error-msg { color:var(--color-error-text); }
+      .chat-composer :focus-visible { outline-color:var(--color-primary); }
+      .chat-composer .composer-send { font-size:12px; padding-inline:11px; }
+      .composer-tools { gap:6px; }
+      .composer-tools .faq-topics summary { color:#2b4336; border-left:1px solid #d8ceb9; padding-left:8px; }
+      .composer-tools .faq-topics summary::before { color:#775522; font-size:15px; }
+      .composer-tools .faq-topic-list button:focus-visible { outline-color:var(--color-primary); }
+      .staff-topbar { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:start; gap:8px; padding:10px 11px; }
+      .staff-topbar .staff-subtitle { font-size:11.5px; margin-top:3px; }
+      .staff-topbar #reset-demo-btn { margin:0; padding:5px 9px; min-height:44px; background:transparent; color:#54452f; border-color:#c8bda8; font-size:11.5px; white-space:nowrap; }
+      .staff-topbar #reset-demo-btn:hover { background:var(--bg-hover); }
+      .screen-staff.has-open-ticket .staff-topbar { display:none; }
+      .staff-detail-pane { padding:0 12px 16px; }
+      .mobile-back-row { position:sticky; top:0; z-index:12; display:flex; align-items:center; justify-content:space-between; gap:7px; margin:0 -12px 13px; min-height:53px; padding:4px 10px; background:#fcf7ed; border-bottom:1px solid var(--border-subtle); }
+      .mobile-back-row .mobile-back-btn { padding-inline:8px; white-space:nowrap; }
+      .mobile-ticket-title { display:flex; align-items:center; justify-content:flex-end; gap:6px; min-width:0; }
+      .mobile-ticket-title strong { font-size:11.5px; white-space:nowrap; }
+      .mobile-ticket-title .status-badge { padding:4px 7px; font-size:11.5px; white-space:normal; }
+      .detail-header-row .detail-id,.detail-header-row .status-badge { display:none; }
+      .detail-header-row .detail-kind { margin:0; font-size:12px; }
+      .detail-card .fields-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+      .detail-card .field-box { min-width:0; padding:10px 9px; overflow-wrap:anywhere; }
+      .queue-card .status-badge,.detail-card .draft-panel .status-badge { padding:4px 8px; font-size:11.5px; }
+      .queue-card-excerpt { font-size:14px; line-height:1.45; }
+      .detail-card :is(.field-box-value,.original-msg-box,.transcript-item) { font-size:14px; line-height:1.5; }
+      .detail-card .detail-section { padding-top:11px; }
+    }
+    @media (max-width: 767px) and (max-height: 550px) {
+      .composer-tools { display:none; }
+      .chat-composer { padding-bottom:max(6px,env(safe-area-inset-bottom)); }
+    }
   </style>
 </head>
 <body>
@@ -1553,13 +1624,16 @@
             <div class="rental-disclaimer">Неофициальный прототип. Ничего не бронирует и не отправляет в реальные каналы.</div>
           </aside>
           <div class="guest-container">
+          <div id="conversation-flow" class="conversation-flow">
           <div class="guest-hero">
             <div class="guest-hero-text">
-              <div class="chat-eyebrow"><span aria-hidden="true"></span> ПОМОЩНИК ПО ПРОЖИВАНИЮ</div>
+              <div class="chat-eyebrow">ПОМОЩНИК ПО ПРОЖИВАНИЮ</div>
               <h1 class="guest-title" id="guest-page-title">Чем помочь с арендой?</h1>
               <p class="guest-subtitle" id="guest-page-subtitle">Опишите запрос своими словами. Это не бронирование.</p>
             </div>
-            <span class="concept-pill">Неофициальное демо</span>
+            <span class="consultant-mark" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13v-1a8 8 0 1 1 16 0v1M6.5 12H5a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h2v-6Zm11 0H19a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-2v-6Zm1 6c-.5 2-2 3-5.5 3"/></svg>
+            </span>
           </div>
 
           <div class="rental-context">
@@ -1567,10 +1641,13 @@
             <select id="rental-choice"><option value="">Подобрать жильё</option><option>Демо · квартира в Карлине</option><option>Демо · квартира в Виноградах</option></select>
           </div>
           <div id="chat-log" class="chat-log" role="log" aria-live="polite" aria-label="История переписки"></div>
+          </div>
 
           <div class="chat-composer">
-            <details class="faq-topics"><summary>Популярные вопросы</summary><div id="rental-faq-list" class="faq-topic-list"></div></details>
-            <div id="quick-scenarios" class="quick-scenarios" aria-label="Быстрые сценарии"></div>
+            <div class="composer-tools">
+              <div id="quick-scenarios" class="quick-scenarios" aria-label="Быстрые сценарии"></div>
+              <details class="faq-topics"><summary aria-label="Популярные вопросы"><span aria-hidden="true">Все вопросы</span></summary><div id="rental-faq-list" class="faq-topic-list"></div></details>
+            </div>
             <form id="chat-form" class="composer-form" novalidate>
               <div class="composer-input-wrap">
                 <label for="chat-input" class="sr-only">Сообщение</label>
@@ -1580,7 +1657,7 @@
                   type="text"
                   autocomplete="off"
                   maxlength="1000"
-                  placeholder="Напишите запрос своими словами…"
+                  placeholder="Напишите запрос…"
                   aria-describedby="chat-error"
                 >
               </div>
@@ -1666,7 +1743,7 @@
         emptyQueueTitle: 'Очередь пока пуста',
         emptyQueueMessage: 'Откройте экран гостя и отправьте тестовый запрос',
         goToGuestBtn: 'Перейти на экран гостя',
-        backToQueueBtn: 'Назад к заявкам',
+        backToQueueBtn: 'К заявкам',
         draftVerifiedBanner:
           'Черновик зафиксирован как проверенный в демо. В реальный канал ничего не отправляется.'
       };
@@ -2002,8 +2079,16 @@
         return {
           status: 'ok',
           checkIn: formatRuDate(first.day, first.monthIndex, first.year),
-          checkOut: formatRuDate(second.day, second.monthIndex, second.year)
+          checkOut: formatRuDate(second.day, second.monthIndex, second.year),
+          nights: (Date.UTC(second.year,second.monthIndex,second.day)-Date.UTC(first.year,first.monthIndex,first.day))/86400000
         };
+      }
+
+      function displayStayDuration(ticket) {
+        if (ticket.duration) return ticket.duration;
+        if (!ticket.checkIn || !ticket.checkOut) return '';
+        var dates = parseDateRange(ticket.checkIn + ' — ' + ticket.checkOut);
+        return dates.status === 'ok' ? pluralize(dates.nights,'ночь','ночи','ночей') : '';
       }
 
       function extractBookingFields(rawText) {
@@ -2016,7 +2101,7 @@
         var guestNumMatch = text.match(/(?:^|[^0-9])(\d{1,2})\s*(?:гост|чел|взросл|персон)/);
         if (guestNumMatch) {
           var n = parseInt(guestNumMatch[1], 10);
-          if (n >= 1 && n <= 20) guests = n;
+          if (n >= 1 && n <= 32) guests = n;
         } else if (/(?:^|[^а-яё])(?:трое|втро[её]м|троих|нас\s+три)(?=$|[^а-яё])/.test(text)) {
           guests = 3;
         } else if (/(?:^|[^а-яё])(?:двое|вдво[её]м|двоих|нас\s+два)(?=$|[^а-яё])/.test(text)) {
@@ -2503,6 +2588,7 @@
         svg.setAttribute('aria-hidden', 'true');
 
         var paths = {
+          headset: ['M4 13v-1a8 8 0 1 1 16 0v1','M7 12H5a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h2z','M17 12h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-2z','M19 18c-.5 2-2 3-6 3'],
           calendar: [
             'M8 2v4', 'M16 2v4', 'M3 10h18',
             'M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z'
@@ -2545,6 +2631,7 @@
         screenGuest: document.getElementById('screen-guest'),
         screenStaff: document.getElementById('screen-staff'),
         chatLog: document.getElementById('chat-log'),
+        conversationFlow: document.getElementById('conversation-flow'),
         rentalChoice: document.getElementById('rental-choice'),
         quickScenarios: document.getElementById('quick-scenarios'),
         faqList: document.getElementById('rental-faq-list'),
@@ -2583,7 +2670,6 @@
             text: item.label,
             onClick: function () {
               submitGuestMessage(item.text);
-              dom.chatInput.focus();
             }
           });
           dom.quickScenarios.appendChild(btn);
@@ -2663,7 +2749,7 @@
             var oldChoice=dom.rentalChoice.value;
             var selectedExample=preferred.value;
             if (kind.value !== 'квартира') dom.rentalChoice.value='';
-            submitGuestMessage(kind.value+', '+count.value+' гостей, '+arrival.value+' — '+departure.value);
+            submitGuestMessage(kind.value+', '+pluralize(Number(count.value),'гость','гостя','гостей')+', '+arrival.value+' — '+departure.value);
             var activeTicket=getTicketById(state.activeBookingTicketId);
             if (activeTicket && !activeTicket.guestConfirmed) {
               activeTicket.preferredHome=selectedExample || (kind.value==='квартира'?oldChoice:'') || null;
@@ -2690,6 +2776,11 @@
           renderAll(true);
         });
         return form;
+      }
+
+      function scrollConversationToEnd() {
+        var viewport = window.matchMedia('(max-width: 767px)').matches ? dom.conversationFlow : dom.chatLog;
+        viewport.scrollTop = viewport.scrollHeight;
       }
 
       function renderGuestChat(scrollToBottom) {
@@ -2747,7 +2838,7 @@
                 ['Гости', ticket.guests ? pluralize(ticket.guests, 'гость', 'гостя', 'гостей') : 'Не указано'],
                 ['Тип жилья', ticket.housingType || 'Не указано'],
                 ['Объект', ticket.preferredHome || 'Подобрать жильё'],
-                ['Срок', ticket.duration || 'Не указано'],
+                ['Срок', displayStayDuration(ticket) || 'Не указано'],
                 ['Заезд', ticket.checkIn || 'Не указано'],
                 ['Выезд', ticket.checkOut || 'Не указано']
               ];
@@ -2877,7 +2968,7 @@
         });
 
         if (scrollToBottom) {
-          dom.chatLog.scrollTop = dom.chatLog.scrollHeight;
+          scrollConversationToEnd();
         }
       }
 
@@ -2890,6 +2981,7 @@
           state.selectedTicketId = null;
           state.mobileStaffDetailOpen = false;
           dom.staffWorkspace.classList.remove('is-mobile-detail');
+          dom.screenStaff.classList.remove('has-open-ticket');
 
           var emptyBox = el('div', { className: 'empty-state' }, [
             el('div', { className: 'empty-state-icon' }, [createSvgIcon('inbox', 24)]),
@@ -2922,6 +3014,7 @@
         }
 
         dom.staffWorkspace.classList.toggle('is-mobile-detail', state.mobileStaffDetailOpen);
+        dom.screenStaff.classList.toggle('has-open-ticket', state.mobileStaffDetailOpen);
 
         // Рендер списка очереди
         var list = el('div', { className: 'queue-list' });
@@ -2929,7 +3022,7 @@
           var isSel = t.id === activeTicket.id;
           var summaryBits = [];
           if (t.kind === 'question') {
-            summaryBits.push('Вопрос гостя');
+            summaryBits.push(t.category || 'Вопрос гостя');
           } else {
             if (t.guests) summaryBits.push(pluralize(t.guests, 'гость', 'гостя', 'гостей'));
             if (t.housingType) summaryBits.push(t.housingType);
@@ -2955,13 +3048,11 @@
             [
               el('div', { className: 'queue-card-top' }, [
                 el('span', { className: 'queue-card-id', text: '#' + t.id }),
-                createStatusBadge(t.status)
+                createStatusBadge(t.status),
+                el('time', { className: 'queue-card-time', text: t.updatedAt })
               ]),
               el('div', { className: 'queue-card-excerpt', text: t.originalMessage }),
-              el('div', { className: 'queue-card-top' }, [
-                el('span', { className: 'queue-card-meta', text: summaryBits.join(' · ') }),
-                el('span', { className: 'queue-card-time', text: t.updatedAt })
-              ])
+              el('div', { className: 'queue-card-meta', text: summaryBits.join(' · ') })
             ]
           );
           list.appendChild(cardBtn);
@@ -2989,7 +3080,10 @@
                 }
               },
               [createSvgIcon('arrowLeft', 16), el('span', { text: UI_TEXTS.backToQueueBtn })]
-            )
+            ),
+            el('div',{className:'mobile-ticket-title'},[
+              el('strong',{text:'#'+ticket.id}), createStatusBadge(ticket.status)
+            ])
           ])
         );
 
@@ -3089,7 +3183,7 @@
           },
           {
             label: 'Срок',
-            value: ticket.duration || 'Не указано',
+            value: displayStayDuration(ticket) || 'Не указано',
             missing: false
           },
           {
@@ -3127,8 +3221,10 @@
             ])
           );
         });
-        fieldsSection.appendChild(grid);
-        wrap.appendChild(fieldsSection);
+        if (ticket.kind === 'booking' || ticket.demoBookingCode) {
+          fieldsSection.appendChild(grid);
+          wrap.appendChild(fieldsSection);
+        }
 
         // Исходное сообщение и переписка
         var msgSection = el('div', { className: 'detail-section' });
@@ -3344,14 +3440,14 @@
       if (window.visualViewport) {
         window.visualViewport.addEventListener('resize', function () {
           if (state.activeScreen === 'guest') {
-            dom.chatLog.scrollTop = dom.chatLog.scrollHeight;
+            scrollConversationToEnd();
           }
         });
       }
 
       // Инициализация
       renderQuickScenarios();
-      renderAll(true);
+      renderAll(false);
     })();
   </script>
 </body>
